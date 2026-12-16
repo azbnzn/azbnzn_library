@@ -40,31 +40,29 @@ using namespace std;
 //   }
 // ============================================================================
 
-namespace dc_internal {
-
-template <typename T> struct Limits {
-  static constexpr T max_val() {
-    if constexpr (is_same_v<T, __int128_t>) {
-      return (T)((((unsigned __int128)1) << 126) - 1 +
-                 (((unsigned __int128)1) << 126));
-    } else {
-      return numeric_limits<T>::max();
-    }
-  }
-  static constexpr T min_val() {
-    if constexpr (is_same_v<T, __int128_t>) {
-      return -max_val() - 1;
-    } else {
-      return numeric_limits<T>::lowest();
-    }
-  }
-};
-
-} // namespace dc_internal
-
 template <typename T = long long> struct DifferenceConstraints {
-  static constexpr T INF = dc_internal::Limits<T>::max_val() / 2;
-  static constexpr T NEG_INF = dc_internal::Limits<T>::min_val() / 2;
+private:
+  template <typename U> struct Limits {
+    static constexpr U max_val() {
+      if constexpr (is_same_v<U, __int128_t>) {
+        return (U)((((unsigned __int128)1) << 126) - 1 +
+                   (((unsigned __int128)1) << 126));
+      } else {
+        return numeric_limits<U>::max();
+      }
+    }
+    static constexpr U min_val() {
+      if constexpr (is_same_v<U, __int128_t>) {
+        return -max_val() - 1;
+      } else {
+        return numeric_limits<U>::lowest();
+      }
+    }
+  };
+
+public:
+  static constexpr T INF = Limits<T>::max_val() / 2;
+  static constexpr T NEG_INF = Limits<T>::min_val() / 2;
 
   enum Status : uint8_t { FINITE = 0, INFEASIBLE = 1, UNBOUNDED = 2 };
   enum Algorithm : uint8_t {
@@ -88,9 +86,9 @@ template <typename T = long long> struct DifferenceConstraints {
 private:
   using CalcT =
       conditional_t<is_integral_v<T> && sizeof(T) <= 8, __int128_t, T>;
-  static constexpr CalcT CALC_INF = dc_internal::Limits<CalcT>::max_val() / 2;
+  static constexpr CalcT CALC_INF = Limits<CalcT>::max_val() / 2;
   static constexpr CalcT CALC_NEG_INF =
-      dc_internal::Limits<CalcT>::min_val() / 2;
+      Limits<CalcT>::min_val() / 2;
 
   int n_; // 頂点 0..n-1 が変数、頂点 n が基準変数 x_zero (= 0)
   T eps_;
@@ -114,15 +112,15 @@ private:
 
   T clamp_to_T(CalcT val, bool &overflowed) const {
     if constexpr (is_integral_v<T> && sizeof(T) <= 8) {
-      constexpr CalcT max_val = (CalcT)dc_internal::Limits<T>::max_val();
-      constexpr CalcT min_val = (CalcT)dc_internal::Limits<T>::min_val();
+      constexpr CalcT max_val = (CalcT)Limits<T>::max_val();
+      constexpr CalcT min_val = (CalcT)Limits<T>::min_val();
       if (val > max_val) {
         overflowed = true;
-        return dc_internal::Limits<T>::max_val();
+        return Limits<T>::max_val();
       }
       if (val < min_val) {
         overflowed = true;
-        return dc_internal::Limits<T>::min_val();
+        return Limits<T>::min_val();
       }
       return (T)val;
     } else {

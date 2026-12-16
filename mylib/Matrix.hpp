@@ -115,8 +115,11 @@ template <typename T = unsigned long long> struct BitwiseXorAndSemiring {
 
 template <typename T, typename Semiring = StandardSemiring<T>> struct Matrix {
   int h, w;
+
+private:
   vector<vector<T>> mat;
 
+public:
   Matrix() : h(0), w(0) {}
   Matrix(int h, int w, T val = Semiring::zero())
       : h(h), w(w), mat(h, vector<T>(w, val)) {}

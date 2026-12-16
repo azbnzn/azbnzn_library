@@ -14,6 +14,7 @@ using namespace std;
 //
 // Type: ポテンシャルの型 (通常 long long や int, double など)
 template <typename Type = long long> struct WeightedUnionFind {
+private:
   using CalcT =
       conditional_t<is_integral_v<Type> && sizeof(Type) <= 8, __int128_t, Type>;
 
@@ -21,6 +22,7 @@ template <typename Type = long long> struct WeightedUnionFind {
   vector<int> parent_or_size;
   vector<CalcT> diff_weight; // 親ノードに対する相対ポテンシャル: V[x] - V[parent[x]]
 
+public:
   WeightedUnionFind() : n(0) {}
   explicit WeightedUnionFind(int n)
       : n(n), parent_or_size(n, -1), diff_weight(n, 0) {}

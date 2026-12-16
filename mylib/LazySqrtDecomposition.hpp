@@ -18,6 +18,7 @@ using namespace std;
 template <class S, S (*op)(S, S), S (*e)(), class F, S (*mapping)(F, S),
           F (*composition)(F, F), F (*id)()>
 struct LazySqrtDecomposition {
+private:
   int n;
   int block_size;
   int num_blocks;
@@ -26,6 +27,7 @@ struct LazySqrtDecomposition {
   vector<F> lazy;
   vector<bool> has_lazy;
 
+public:
   LazySqrtDecomposition() : LazySqrtDecomposition(0) {}
   explicit LazySqrtDecomposition(int n, int b_size = 0)
       : LazySqrtDecomposition(vector<S>(n, e()), b_size) {}

@@ -17,6 +17,7 @@ using namespace std;
 template <class S, S (*op)(S, S), S (*e)()> struct DynamicSegTree {
   using Index = long long;
 
+private:
   struct Node {
     S val;
     int left, right; // 子ノードのインデックス (-1 は未生成)
@@ -27,6 +28,7 @@ template <class S, S (*op)(S, S), S (*e)()> struct DynamicSegTree {
   vector<Node> pool;
   int root;
 
+public:
   // デフォルトコンストラクタ: 範囲 [0, max_range)
   // max_range のデフォルトは 1LL << 30 (約 1.07 * 10^9)
   DynamicSegTree(Index max_range = (1LL << 30))

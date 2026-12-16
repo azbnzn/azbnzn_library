@@ -38,6 +38,7 @@ using namespace std;
 // ============================================================================
 
 template <typename T = long long> struct ZeroOneBFS {
+private:
   struct Edge {
     int from;
     int to;
@@ -45,7 +46,6 @@ template <typename T = long long> struct ZeroOneBFS {
     int id;
   };
 
-private:
   int n_;
   vector<Edge> edges_;
   vector<vector<int>> adj_;

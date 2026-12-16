@@ -37,19 +37,24 @@ using namespace std;
 // ============================================================================
 
 struct EulerTour {
+private:
   int n;
   vector<vector<int>> g;
+
+public:
   vector<int> in, out;     // 部分木 u に対応する区間 [in[u], out[u]) (サイズ n)
   vector<int> tour;        // 訪問時刻順の頂点列 (サイズ n)
   vector<int> in2, out2;   // 行きがけ・帰りがけ両方で +1 する時刻 (値の範囲 [0, 2*n))
   vector<int> depth;       // 各頂点の深さ (根は 0)
   vector<int> parent;      // 親頂点 (根は -1)
 
+private:
   // LCA 用データ (Sparse Table on Euler Tour of size 2*N-1)
   vector<int> node_visit;  // 頂点訪問履歴 (サイズ 2*n - 1)
   vector<int> first_visit; // 各頂点が node_visit に最初に現れるインデックス
   vector<vector<int>> st;  // Sparse Table (深さが最小となる node_visit のインデックスを保持)
 
+public:
   EulerTour(int n = 0)
       : n(n), g(n), in(n), out(n), tour(n), in2(n), out2(n), depth(n, 0),
         parent(n, -1), first_visit(n, 0) {}

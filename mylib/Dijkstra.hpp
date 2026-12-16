@@ -55,6 +55,7 @@ template <typename T> inline T add_saturated(T a, T b) {
 // ============================================================================
 
 template <typename T = long long> struct Dijkstra {
+private:
   struct Edge {
     int from;
     int to;
@@ -62,7 +63,6 @@ template <typename T = long long> struct Dijkstra {
     int id;
   };
 
-private:
   int n_;
   vector<Edge> edges_;
   vector<vector<int>> adj_;

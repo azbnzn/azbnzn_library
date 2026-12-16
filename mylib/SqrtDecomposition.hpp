@@ -12,12 +12,14 @@ using namespace std;
 // op: 2つの S を結合する演算
 // e: 単位元を返す関数
 template <class S, S (*op)(S, S), S (*e)()> struct SqrtDecomposition {
+private:
   int n;
   int block_size;
   int num_blocks;
   vector<S> data;
   vector<S> block;
 
+public:
   SqrtDecomposition() : SqrtDecomposition(0) {}
   explicit SqrtDecomposition(int n, int b_size = 0)
       : SqrtDecomposition(vector<S>(n, e()), b_size) {}

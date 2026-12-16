@@ -95,11 +95,13 @@ inline void merge_map_small_to_large(Map &dst, Map &src) {
 // クエリによる集合マージ (3.cpp スタイル / 要素列保持 + O(1) 代表元参照)
 // ----------------------------------------------------------------------------
 struct SmallToLargeDSU {
+private:
   int n;
   int num_groups_;
   vector<vector<int>> groups; // groups[leader(u)] に属する全要素
   vector<int> par;            // par[x]: 要素 x の現在の代表元 (常に O(1))
 
+public:
   explicit SmallToLargeDSU(int n = 0) : n(n), num_groups_(n), groups(n), par(n) {
     assert(n >= 0);
     for (int i = 0; i < n; ++i) {
@@ -167,9 +169,11 @@ struct SmallToLargeDSU {
 // remove(v) : 頂点 v の寄与をグローバル状態から削除
 // answer(u) : 状態が「部分木 u の全頂点」のみを保持しているタイミングで呼ばれる
 struct TreeMerge {
+private:
   int n;
   vector<vector<int>> g;
 
+public:
   explicit TreeMerge(int n = 0) : n(n), g(n) { assert(n >= 0); }
 
   void add_edge(int u, int v) {

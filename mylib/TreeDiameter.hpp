@@ -28,6 +28,7 @@ using namespace std;
 // ============================================================================
 
 template <typename T = long long> struct TreeDiameter {
+private:
   struct Edge {
     int to;
     T cost;
@@ -35,6 +36,8 @@ template <typename T = long long> struct TreeDiameter {
 
   int n;
   vector<vector<Edge>> g;
+
+public:
   T diameter;
   int u, v;             // 直径の両端点
   vector<int> path;     // 直径を構成する頂点列 (u -> ... -> v)

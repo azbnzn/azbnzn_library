@@ -25,6 +25,7 @@ using namespace std;
 // ============================================================================
 
 struct MosAlgorithm {
+private:
   int n;
   struct Query {
     int l, r, id;
@@ -32,6 +33,7 @@ struct MosAlgorithm {
   vector<Query> queries;
   int bucket_size;
 
+public:
   // n: 配列の長さ
   // bucket_size: 1ブロックの幅 (-1 の場合はクエリ数に応じて自動決定)
   MosAlgorithm(int n = 0, int bucket_size = -1)

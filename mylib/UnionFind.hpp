@@ -6,8 +6,10 @@
 
 // 素集合データ構造 (Union-Find / Disjoint Set Union)
 struct UnionFind {
+private:
   std::vector<int> parent_or_size;
 
+public:
   UnionFind() : parent_or_size(0) {}
   UnionFind(int n) : parent_or_size(n, -1) {}
 

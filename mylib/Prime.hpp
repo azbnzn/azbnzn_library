@@ -256,8 +256,11 @@ inline long long euler_phi(long long n) {
 // --- 3. 線形篩・osa_k法構造体 (PrimeSieve) ---
 // N <= 10^7 程度の前計算を行い、クエリ O(log x) で素因数分解するクラス
 struct PrimeSieve {
+private:
   int n;
   vector<int> min_factor_table;
+
+public:
   vector<int> primes;
 
   PrimeSieve() : n(0) {}

@@ -44,48 +44,46 @@ using namespace std;
 //    - bellman_ford(g, start): 隣接リストから即座に実行済みの BellmanFord を返す
 // ============================================================================
 
-namespace bf_internal {
-
-template <typename T> struct Limits {
-  static constexpr T max_val() {
-    if constexpr (is_same_v<T, __int128_t>) {
-      return (T)((((unsigned __int128)1) << 126) - 1 + (((unsigned __int128)1) << 126));
-    } else {
-      return numeric_limits<T>::max();
-    }
-  }
-  static constexpr T min_val() {
-    if constexpr (is_same_v<T, __int128_t>) {
-      return -max_val() - 1;
-    } else {
-      return numeric_limits<T>::lowest();
-    }
-  }
-};
-
-template <typename T> inline T abs_val(T x) { return x < 0 ? -x : x; }
-
-template <typename T> inline T gcd_val(T a, T b) {
-  a = abs_val(a);
-  b = abs_val(b);
-  while (b != 0) {
-    a %= b;
-    swap(a, b);
-  }
-  return a;
-}
-
-} // namespace bf_internal
-
 template <typename T = long long> struct BellmanFord {
-  static constexpr T INF = bf_internal::Limits<T>::max_val() / 2;
-  static constexpr T NEG_INF = bf_internal::Limits<T>::min_val() / 2;
+private:
+  template <typename U> struct Limits {
+    static constexpr U max_val() {
+      if constexpr (is_same_v<U, __int128_t>) {
+        return (U)((((unsigned __int128)1) << 126) - 1 + (((unsigned __int128)1) << 126));
+      } else {
+        return numeric_limits<U>::max();
+      }
+    }
+    static constexpr U min_val() {
+      if constexpr (is_same_v<U, __int128_t>) {
+        return -max_val() - 1;
+      } else {
+        return numeric_limits<U>::lowest();
+      }
+    }
+  };
+
+  template <typename U> static inline U abs_val(U x) { return x < 0 ? -x : x; }
+
+  template <typename U> static inline U gcd_val(U a, U b) {
+    a = abs_val(a);
+    b = abs_val(b);
+    while (b != 0) {
+      a %= b;
+      swap(a, b);
+    }
+    return a;
+  }
 
   enum VertexState : uint8_t {
     UNREACHABLE = 0,
     FINITE = 1,
     UNBOUNDED = 2, // 最小化時は -INF、最大化時は +INF
   };
+
+public:
+  static constexpr T INF = Limits<T>::max_val() / 2;
+  static constexpr T NEG_INF = Limits<T>::min_val() / 2;
 
   struct Edge {
     int from;
@@ -106,9 +104,9 @@ template <typename T = long long> struct BellmanFord {
 private:
   using CalcT =
       conditional_t<is_integral_v<T> && sizeof(T) <= 8, __int128_t, T>;
-  static constexpr CalcT CALC_INF = bf_internal::Limits<CalcT>::max_val() / 2;
+  static constexpr CalcT CALC_INF = Limits<CalcT>::max_val() / 2;
   static constexpr CalcT CALC_NEG_INF =
-      bf_internal::Limits<CalcT>::min_val() / 2;
+      Limits<CalcT>::min_val() / 2;
 
   int n_;
   T eps_;
@@ -158,12 +156,12 @@ private:
 
   static T clamp_finite_to_T(CalcT val) {
     if constexpr (is_integral_v<T> && sizeof(T) <= 8) {
-      constexpr CalcT lo = (CalcT)bf_internal::Limits<T>::min_val();
-      constexpr CalcT hi = (CalcT)bf_internal::Limits<T>::max_val();
+      constexpr CalcT lo = (CalcT)Limits<T>::min_val();
+      constexpr CalcT hi = (CalcT)Limits<T>::max_val();
       if (val <= lo)
-        return bf_internal::Limits<T>::min_val();
+        return Limits<T>::min_val();
       if (val >= hi)
-        return bf_internal::Limits<T>::max_val();
+        return Limits<T>::max_val();
       return (T)val;
     } else {
       return val;
@@ -485,7 +483,7 @@ private:
     if (n_ == 0 || edges_.empty()) return res;
 
     using DP_T = conditional_t<is_integral_v<T> && sizeof(T) <= 8, __int128_t, T>;
-    constexpr DP_T DP_INF = bf_internal::Limits<DP_T>::max_val() / 2;
+    constexpr DP_T DP_INF = Limits<DP_T>::max_val() / 2;
 
     vector<DP_T> dp((size_t)(n_ + 1) * n_, DP_INF);
     for (int v = 0; v < n_; ++v) dp[v] = 0;
@@ -538,7 +536,7 @@ private:
 
       if (!found) return res;
       res.has_cycle = true;
-      __int128 g = bf_internal::gcd_val(best_num, (__int128)best_den);
+      __int128 g = gcd_val(best_num, (__int128)best_den);
       __int128 final_num = (maximize ? -best_num : best_num) / g;
       int final_den = (int)((__int128)best_den / g);
       res.num = (T)final_num;
@@ -956,7 +954,7 @@ public:
     const vector<T> &h = *h_opt;
 
     using D_T = conditional_t<is_integral_v<T> && sizeof(T) <= 8, __int128_t, T>;
-    constexpr D_T D_INF = bf_internal::Limits<D_T>::max_val() / 2;
+    constexpr D_T D_INF = Limits<D_T>::max_val() / 2;
 
     vector<vector<T>> res(n_, vector<T>(n_, INF));
     using P = pair<D_T, int>;

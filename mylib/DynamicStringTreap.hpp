@@ -13,6 +13,7 @@ using namespace std;
 // 文字列に対する任意位置への文字挿入・削除・更新・取得、
 // および区間内の異なる文字種数 (アルファベット小文字 'a'-'z') のカウントを O(log N) で処理する。
 struct DynamicStringTreap {
+private:
   struct Node {
     char val;
     uint32_t priority;
@@ -89,6 +90,7 @@ struct DynamicStringTreap {
     update(t);
   }
 
+public:
   DynamicStringTreap() {
     clear();
   }

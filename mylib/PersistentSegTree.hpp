@@ -14,6 +14,7 @@ using namespace std;
 // op: 2つの S を結合する演算
 // e: 単位元を返す関数
 template <class S, S (*op)(S, S), S (*e)()> struct PersistentSegTree {
+private:
   struct Node {
     S val;
     int left = -1, right = -1;
@@ -24,6 +25,7 @@ template <class S, S (*op)(S, S), S (*e)()> struct PersistentSegTree {
   int n;
   vector<Node> pool;
 
+public:
   PersistentSegTree() : n(0) {}
   PersistentSegTree(int n) : n(n) { assert(n >= 0); }
 

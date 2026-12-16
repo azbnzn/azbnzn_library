@@ -23,8 +23,11 @@ using namespace std;
 // ============================================================================
 
 struct OsakSieve {
+private:
   int max_val;
   vector<int> min_factor;
+
+public:
   vector<int> primes;
 
   OsakSieve() : max_val(0), min_factor(1, 0) {}

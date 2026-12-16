@@ -70,6 +70,7 @@ template <typename T = long long> struct MapTrie {
     id_to_node[seq_id] = cur;
   }
 
+private:
   // 内部用のDFS関数（辞書順に数列IDを回収）
   void dfs(int cur, vector<int> &res) const {
     for (int seq_id : nodes[cur].accept) {
@@ -80,6 +81,7 @@ template <typename T = long long> struct MapTrie {
     }
   }
 
+public:
   // 辞書順に並べた数列のIDリストを取得
   vector<int> get_lexicographical_order() const {
     vector<int> res;
@@ -92,23 +94,26 @@ template <typename T = long long> struct MapTrie {
 // 小文字アルファベット 'a'-'z' 用の Trie木 / Aho-Corasick 多相オートマトン
 struct Trie {
   struct Node {
-    vector<int> next;
+    array<int, 26> next;
     int fail = 0;
     bool isOk = true; // パターン終端でない(禁止文字列を含まない)フラグ
     int count = 0;   // このノードを終端とするパターンの個数
     Node() {
-      next.assign(26, -1);
+      next.fill(-1);
     }
   };
 
   vector<Node> nodes;
+
+private:
   int root = 0;
   bool built = false;
 
+public:
   Trie() { nodes.emplace_back(); }
 
-  // 文字列パターンの追加
-  void add(const string &s) {
+  // 文字列パターンの追加 (終端ノードIDを返す)
+  int add(const string &s) {
     built = false;
     int id = 0;
     for (char c : s) {
@@ -123,6 +128,7 @@ struct Trie {
     }
     nodes[id].isOk = false;
     nodes[id].count++;
+    return id;
   }
 
   // Aho-Corasick automaton の構築 (fail辺と遷移関数の補完)

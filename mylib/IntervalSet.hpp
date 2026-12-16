@@ -409,26 +409,9 @@ public:
     }
   };
 
-  using SetIterator = typename std::set<Node>::iterator;
-
 private:
+  using SetIterator = typename std::set<Node>::iterator;
   std::set<Node> st;
-
-public:
-  IntervalMap() {}
-
-  // 初期区間 [l, r] を初期値 val で構築
-  IntervalMap(T l, T r, V val) {
-    if (l <= r)
-      st.insert({l, r, val});
-  }
-
-  bool empty() const { return st.empty(); }
-  size_t size() const { return st.size(); }
-  void clear() { st.clear(); }
-
-  auto begin() const { return st.begin(); }
-  auto end() const { return st.end(); }
 
   // 点 x で区間を分割し、[l, x-1] と [x, r] に切り分ける
   // 戻り値: [x, r] (または x 以上で最初の区間) を指すイテレータ
@@ -447,6 +430,22 @@ public:
     st.insert({l, x - 1, v});
     return st.insert({x, r, v}).first;
   }
+
+public:
+  IntervalMap() {}
+
+  // 初期区間 [l, r] を初期値 val で構築
+  IntervalMap(T l, T r, V val) {
+    if (l <= r)
+      st.insert({l, r, val});
+  }
+
+  bool empty() const { return st.empty(); }
+  size_t size() const { return st.size(); }
+  void clear() { st.clear(); }
+
+  auto begin() const { return st.begin(); }
+  auto end() const { return st.end(); }
 
   // 区間 [l, r] の値を一括して val に更新する (ならし O(log N))
   void assign(T l, T r, V val) {

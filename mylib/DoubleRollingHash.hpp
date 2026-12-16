@@ -21,6 +21,7 @@ using namespace std;
 // ============================================================================
 
 struct DoubleRollingHash {
+private:
   static const uint64_t mod = (1ULL << 61) - 1;
   uint64_t base1, base2;
   vector<uint64_t> hash1, power1;
@@ -91,6 +92,7 @@ struct DoubleRollingHash {
     return {b1, b2};
   }
 
+public:
   DoubleRollingHash() : n(0), seg_sz(0), seg_built(false) {
     auto [b1, b2] = get_default_bases();
     base1 = b1;
@@ -121,6 +123,7 @@ struct DoubleRollingHash {
     init(v, b1, b2);
   }
 
+private:
   void init(const string &s, uint64_t b1, uint64_t b2) {
     vector<uint64_t> v(s.size());
     for (size_t i = 0; i < s.size(); i++) {
@@ -159,6 +162,7 @@ struct DoubleRollingHash {
     seg_built = false;
   }
 
+public:
   // [l, r) の部分列のハッシュ値をペアで取得 (0-indexed 半開区間)
   // ※ set による更新前は O(1)、更新後は O(log N)
   pair<uint64_t, uint64_t> get(int l, int r) const {

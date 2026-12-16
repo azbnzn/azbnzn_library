@@ -30,11 +30,6 @@ inline int sgn(Real a) {
 // 2つの実数がほぼ等しいか判定
 inline bool equals(Real a, Real b) { return sgn(a - b) == 0; }
 
-// 値を [low, high] の範囲に安全に収める (acos 等の NaN 防止)
-inline Real clamp_val(Real x, Real low = -1.0, Real high = 1.0) {
-  return max(low, min(high, x));
-}
-
 // --- 2. Point (点 / ベクトル) 構造体 ---
 struct Point {
   Real x, y;
@@ -323,7 +318,7 @@ inline vector<Point> cross_point_circles(const Circle &c1, const Circle &c2) {
 
   // 余弦定理で角度 a を求める (浮動小数点誤差による NaN を clamp で防止)
   Real cos_a = (c1.r * c1.r + d * d - c2.r * c2.r) / (2.0 * c1.r * d);
-  Real a = acos(clamp_val(cos_a, -1.0, 1.0));
+  Real a = acos(std::clamp(cos_a, (Real)-1.0, (Real)1.0));
   Real t = atan2(c2.c.y - c1.c.y, c2.c.x - c1.c.x);
 
   Point p1 = c1.c + Point(cos(t + a) * c1.r, sin(t + a) * c1.r);

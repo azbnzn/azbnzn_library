@@ -12,9 +12,11 @@ using namespace std;
 // op: 2つの S を結合する可換演算
 // e: 単位元を返す関数
 template <class S, S (*op)(S, S), S (*e)()> struct SegTree2D {
+private:
   int H, W;
   vector<S> dat;
 
+public:
   SegTree2D() : H(0), W(0) {}
   SegTree2D(int h, int w) : H(h), W(w) {
     if (H > 0 && W > 0) {

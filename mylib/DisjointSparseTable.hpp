@@ -18,9 +18,11 @@ using namespace std;
 // e: 単位元を返す関数 (省略時は nullptr。空区間クエリ時に使用)
 template <class S, S (*op)(S, S), S (*e)() = nullptr>
 struct DisjointSparseTable {
+private:
   int n;
   vector<vector<S>> table;
 
+public:
   DisjointSparseTable() : n(0) {}
 
   explicit DisjointSparseTable(const vector<S> &v) : n(v.size()) {

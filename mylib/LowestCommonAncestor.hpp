@@ -19,6 +19,7 @@ using namespace std;
 
 template <typename T = long long>
 struct LowestCommonAncestor {
+private:
   struct Edge {
     int to;
     T cost;
@@ -28,6 +29,8 @@ struct LowestCommonAncestor {
   int log_n;
   vector<vector<Edge>> g;
   vector<vector<int>> parent; // parent[k][u]: u の 2^k 個上の親
+
+public:
   vector<int> depth;          // 根からの辺数 (重みなし深さ)
   vector<T> dist_from_root;   // 根からの重み付き距離
 

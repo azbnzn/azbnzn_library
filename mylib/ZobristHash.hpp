@@ -114,42 +114,46 @@ inline Hash128 zobrist_hash_value(const string &s) {
   return Hash128(u1, u2);
 }
 
-// 順列ハッシュの事前計算用テーブル
-struct ZobristPermutationTable {
-  vector<Hash128> pref_add;
+namespace zobrist_internal {
+  // 順列ハッシュの事前計算用テーブル
+  struct ZobristPermutationTable {
+  private:
+    vector<Hash128> pref_add;
 
-  ZobristPermutationTable() {
-    pref_add.push_back(Hash128(0, 0));
-  }
-
-  void extend(int n) {
-    while ((int)pref_add.size() <= n) {
-      int idx = pref_add.size();
-      Hash128 next_h = pref_add.back() + zobrist_hash_value(idx);
-      pref_add.push_back(next_h);
+    void extend(int n) {
+      while ((int)pref_add.size() <= n) {
+        int idx = pref_add.size();
+        Hash128 next_h = pref_add.back() + zobrist_hash_value(idx);
+        pref_add.push_back(next_h);
+      }
     }
-  }
 
-  Hash128 get(long long start, int len) {
-    if (len <= 0) return Hash128(0, 0);
-    if (start >= 1 && start <= 2000000 && len - 1 <= 2000000 - start) {
-      extend((int)(start + len - 1));
-      return pref_add[start + len - 1] - pref_add[start - 1];
+  public:
+    ZobristPermutationTable() {
+      pref_add.push_back(Hash128(0, 0));
     }
-    // start が 1..2000000 の範囲外の場合はループ計算
-    Hash128 res(0, 0);
-    for (int i = 0; i < len; ++i) {
-      uint64_t val = static_cast<uint64_t>(start) + static_cast<uint64_t>(i);
-      res += zobrist_hash_value(val);
-    }
-    return res;
-  }
-};
 
-inline ZobristPermutationTable &get_global_perm_table() {
-  static ZobristPermutationTable table;
-  return table;
-}
+    Hash128 get(long long start, int len) {
+      if (len <= 0) return Hash128(0, 0);
+      if (start >= 1 && start <= 2000000 && len - 1 <= 2000000 - start) {
+        extend((int)(start + len - 1));
+        return pref_add[start + len - 1] - pref_add[start - 1];
+      }
+      // start が 1..2000000 の範囲外の場合はループ計算
+      Hash128 res(0, 0);
+      for (int i = 0; i < len; ++i) {
+        uint64_t val = static_cast<uint64_t>(start) + static_cast<uint64_t>(i);
+        res += zobrist_hash_value(val);
+      }
+      return res;
+    }
+  };
+
+  inline ZobristPermutationTable &get_global_perm_table() {
+    static ZobristPermutationTable table;
+    return table;
+  }
+} // namespace zobrist_internal
 
 template <typename T> struct DynamicZobristHash;
 
@@ -157,10 +161,12 @@ template <typename T> struct DynamicZobristHash;
 // 1. ZobristHash (静的配列に対する区間ハッシュ・多重集合一致・順列判定)
 // ============================================================================
 struct ZobristHash {
+private:
   int n;
   vector<Hash128> pref_add; // 累積和 (多重集合用)
   vector<Hash128> pref_xor; // 累積XOR (奇偶判定・集合用)
 
+public:
   ZobristHash() : n(0) {}
 
   template <typename T>
@@ -238,7 +244,7 @@ struct ZobristHash {
   bool is_permutation(int l, int r, long long start = 1) const {
     int len = r - l;
     if (len <= 0) return true;
-    Hash128 target = get_global_perm_table().get(start, len);
+    Hash128 target = zobrist_internal::get_global_perm_table().get(start, len);
     return get_multiset_hash(l, r) == target;
   }
 };
@@ -248,11 +254,13 @@ struct ZobristHash {
 // ============================================================================
 template <typename T = long long>
 struct DynamicZobristHash {
+private:
   int n;
   vector<T> data;
   vector<Hash128> bit_add;
   vector<Hash128> bit_xor;
 
+public:
   DynamicZobristHash(int n, T default_val = T())
       : n(n), data(n, default_val), bit_add(n + 1, Hash128(0, 0)), bit_xor(n + 1, Hash128(0, 0)) {
     build(data);
@@ -365,7 +373,7 @@ struct DynamicZobristHash {
   bool is_permutation(int l, int r, long long start = 1) const {
     int len = r - l;
     if (len <= 0) return true;
-    Hash128 target = get_global_perm_table().get(start, len);
+    Hash128 target = zobrist_internal::get_global_perm_table().get(start, len);
     return get_multiset_hash(l, r) == target;
   }
 };
@@ -386,9 +394,11 @@ inline bool ZobristHash::same_xor(int l1, int r1, const DynamicZobristHash<U> &o
 // ============================================================================
 template <typename T = long long>
 struct ZobristSet {
+private:
   unordered_set<T> st;
   Hash128 current_hash;
 
+public:
   ZobristSet() : current_hash(0, 0) {}
 
   // 要素 x を追加 (既に存在すれば false を返す) (O(1))
@@ -450,10 +460,12 @@ struct ZobristSet {
 // ============================================================================
 template <typename T = long long>
 struct ZobristMultiset {
+private:
   unordered_map<T, long long> counts;
   Hash128 current_hash;
   long long total_count;
 
+public:
   ZobristMultiset() : current_hash(0, 0), total_count(0) {}
 
   // 要素 x を k 個追加 (O(1))
@@ -509,11 +521,13 @@ struct ZobristMultiset {
 // 5. ZobristGrid (2次元盤面・ゲーム木・グリッド探索用状態ハッシュ)
 // ============================================================================
 struct ZobristGrid {
+private:
   int h, w, num_states;
   vector<vector<int>> grid;
   vector<vector<vector<Hash128>>> table;
   Hash128 current_hash;
 
+public:
   ZobristGrid(int h, int w, int num_states = 2)
       : h(h), w(w), num_states(num_states), grid(h, vector<int>(w, 0)), current_hash(0, 0) {
     assert(h >= 0 && w >= 0 && num_states > 0);

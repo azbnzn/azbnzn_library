@@ -8,30 +8,6 @@ using namespace std;
 
 namespace rerooting_internal {
 
-// 辺の定義
-template <typename Cost = long long> struct Edge {
-  int src, to;
-  Cost cost;
-  Edge(int s, int t, Cost c = 1) : src(s), to(t), cost(c) {}
-  operator int() const { return to; }
-};
-
-// グラフクラス
-template <typename Cost = long long> struct Graph : vector<vector<Edge<Cost>>> {
-  Graph(int n = 0) : vector<vector<Edge<Cost>>>(n) {}
-
-  // 有向辺の追加 (片方向)
-  void add_edge(int s, int t, Cost c = 1) {
-    (*this)[s].emplace_back(s, t, c);
-  }
-
-  // 無向辺の追加 (両方向)
-  void add_undirected_edge(int s, int t, Cost c = 1) {
-    (*this)[s].emplace_back(s, t, c);
-    (*this)[t].emplace_back(t, s, c);
-  }
-};
-
 template <typename Data>
 inline Data default_add_node(Data d, int) { return d; }
 
@@ -52,15 +28,36 @@ template <typename Cost, typename Data,
           Data (*e)(),
           Data (*leaf)(),
           Data (*apply)(Data, int, int, Cost)>
-struct Rerooting : rerooting_internal::Graph<Cost> {
+struct Rerooting {
+private:
+  struct Edge {
+    int src, to;
+    Cost cost;
+    Edge(int s, int t, Cost c = 1) : src(s), to(t), cost(c) {}
+    operator int() const { return to; }
+  };
+
+  vector<vector<Edge>> g;
   vector<Data> dp;   // 各頂点を根としたときの木全体の答え
   vector<Data> memo; // dfs1 での部分木の答え
 
-  Rerooting(int n = 0) : rerooting_internal::Graph<Cost>(n) {}
+public:
+  Rerooting(int n = 0) : g(n) {}
+
+  // 有向辺の追加 (片方向)
+  void add_edge(int s, int t, Cost c = 1) {
+    g[s].emplace_back(s, t, c);
+  }
+
+  // 無向辺の追加 (両方向)
+  void add_undirected_edge(int s, int t, Cost c = 1) {
+    g[s].emplace_back(s, t, c);
+    g[t].emplace_back(t, s, c);
+  }
 
   // 全方位木DPを実行し、各頂点を根としたときの答えの配列を返す
   vector<Data> run(int root = 0) {
-    int n = this->size();
+    int n = (int)g.size();
     if (n == 0)
       return {};
     if (n == 1) {
@@ -80,7 +77,7 @@ struct Rerooting : rerooting_internal::Graph<Cost> {
 private:
   void dfs1(int c, int p) {
     bool upd = false;
-    for (rerooting_internal::Edge<Cost> &d : (*this)[c]) {
+    for (Edge &d : g[c]) {
       if (d == p)
         continue;
       dfs1(d, c);
@@ -93,7 +90,7 @@ private:
 
   void dfs2(int c, int p, const Data &val) {
     vector<Data> ds{val};
-    for (rerooting_internal::Edge<Cost> &d : (*this)[c]) {
+    for (Edge &d : g[c]) {
       if (d == p)
         continue;
       ds.push_back(apply(memo[d], d, c, d.cost));
@@ -105,7 +102,7 @@ private:
     for (int i = n; i-- > 0;)
       tail[i] = merge(ds[i], tail[i + 1]);
     dp[c] = head[n];
-    for (rerooting_internal::Edge<Cost> &d : (*this)[c]) {
+    for (Edge &d : g[c]) {
       if (d == p)
         continue;
       Data sub = (p == -1 && n == 2) ? leaf() : merge(head[idx], tail[idx + 1]);
@@ -130,14 +127,35 @@ template <typename Cost, typename Data,
           Data (*e)(),
           Data (*apply_edge)(Data, int, int, Cost),
           Data (*add_node)(Data, int) = rerooting_internal::default_add_node<Data>>
-struct RerootingTree : rerooting_internal::Graph<Cost> {
+struct RerootingTree {
+private:
+  struct Edge {
+    int src, to;
+    Cost cost;
+    Edge(int s, int t, Cost c = 1) : src(s), to(t), cost(c) {}
+    operator int() const { return to; }
+  };
+
+  vector<vector<Edge>> g;
   vector<Data> dp;     // 各頂点を根としたときの木全体の答え
   vector<Data> sub_dp; // dfs1 における部分木の答え
 
-  RerootingTree(int n = 0) : rerooting_internal::Graph<Cost>(n) {}
+public:
+  RerootingTree(int n = 0) : g(n) {}
+
+  // 有向辺の追加 (片方向)
+  void add_edge(int s, int t, Cost c = 1) {
+    g[s].emplace_back(s, t, c);
+  }
+
+  // 無向辺の追加 (両方向)
+  void add_undirected_edge(int s, int t, Cost c = 1) {
+    g[s].emplace_back(s, t, c);
+    g[t].emplace_back(t, s, c);
+  }
 
   vector<Data> run(int root = 0) {
-    int n = this->size();
+    int n = (int)g.size();
     if (n == 0) return {};
     if (n == 1) {
       dp.assign(1, add_node(e(), 0));
@@ -155,7 +173,7 @@ struct RerootingTree : rerooting_internal::Graph<Cost> {
 private:
   void dfs1(int c, int p) {
     Data res = e();
-    for (rerooting_internal::Edge<Cost> &d : (*this)[c]) {
+    for (Edge &d : g[c]) {
       if (d == p) continue;
       dfs1(d, c);
       res = merge(res, apply_edge(sub_dp[d], d, c, d.cost));
@@ -164,11 +182,11 @@ private:
   }
 
   void dfs2(int c, int p, const Data &val_from_parent) {
-    int deg = (*this)[c].size();
+    int deg = g[c].size();
     vector<Data> ds;
     ds.reserve(deg);
 
-    for (rerooting_internal::Edge<Cost> &d : (*this)[c]) {
+    for (Edge &d : g[c]) {
       if (d == p) {
         ds.push_back(val_from_parent);
       } else {
@@ -188,7 +206,7 @@ private:
     dp[c] = add_node(head[sz], c);
 
     for (int i = 0; i < sz; i++) {
-      rerooting_internal::Edge<Cost> &d = (*this)[c][i];
+      Edge &d = g[c][i];
       if (d == p) continue;
       Data without_d = merge(head[i], tail[i + 1]);
       Data to_child = apply_edge(add_node(without_d, c), c, d, d.cost);

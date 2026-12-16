@@ -31,10 +31,23 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
     - [IntervalSet / IntervalMap (区間を set で管理するテク・mex・Chtholly Tree)](#intervalset--intervalmap-区間を-set-で管理するテクmexchtholly-tree)
     - [MultiDimensionalCumulativeSum (3次元以上の多次元累積和・多次元いもす法)](#multidimensionalcumulativesum-3次元以上の多次元累積和多次元いもす法)
     - [MergeTechnique (マージテク・Small to Large・DSU on Tree)](#mergetechnique-マージテクsmall-to-largedsu-on-tree)
+    - [MergeSortTree (マージソート木)](#mergesorttree-マージソート木)
+    - [WaveletMatrix / BitWaveletMatrix (ウェーブレット行列)](#waveletmatrix--bitwaveletmatrix-ウェーブレット行列)
+    - [CHT (Convex Hull Trick: MonotoneCHT / DynamicCHT)](#cht-convex-hull-trick-monotonecht--dynamiccht)
+    - [DynamicSegTree2D (動的2次元セグ木)](#dynamicsegtree2d-動的2次元セグ木)
+    - [LazyDynamicSegTree (遅延評価動的セグ木)](#lazydynamicsegtree-遅延評価動的セグ木)
+    - [LazyDynamicSegTree2D / LazyDynamicAddSum2D (遅延評価動的2次元セグ木)](#lazydynamicsegtree2d--lazydynamicaddsum2d-遅延評価動的2次元セグ木)
+    - [LazyPersistentSegTree (完全永続遅延セグ木)](#lazypersistentsegtree-完全永続遅延セグ木)
+    - [PersistentSegTree2D (完全永続2次元セグ木)](#persistentsegtree2d-完全永続2次元セグ木)
+    - [LazyPersistentSegTree2D / LazyPersistentAddSum2D (完全永続遅延2次元セグ木)](#lazypersistentsegtree2d--lazypersistentaddsum2d-完全永続遅延2次元セグ木)
+    - [SegTreeBeats (Segment Tree Beats・区間chmin/chmax/add/update + min/max/sum)](#segtreebeats-segment-tree-beats区間chminchmaxaddupdate--minmaxsum)
+    - [SqrtTree (O(1) クエリ・O(√N) 点更新モノイド木)](#sqrttree-o1-クエリo%E2%88%9An-点更新モノイド木)
   - [2. 文字列 (Strings)](#2-文字列-strings)
     - [DoubleRollingHash (安全なダブルローリングハッシュ・点更新対応)](#doublerollinghash-安全なダブルローリングハッシュ点更新対応)
     - [DynamicStringTreap (動的文字列平衡二分木)](#dynamicstringtreap-動的文字列平衡二分木)
     - [Trie / MapTrie](#trie--maptrie)
+    - [Manacher (最長回文半径・部分回文 $O(1)$ 判定)](#manacher-最長回文半径部分回文-o1-判定)
+    - [SuffixAutomaton / MapSuffixAutomaton (接尾辞オートマトン・SAM)](#suffixautomaton--mapsuffixautomaton-接尾辞オートマトンsam)
   - [3. グラフ・木 (Graphs & Trees)](#3-グラフ木-graphs--trees)
     - [Dijkstra (単一始点最短経路)](#dijkstra-単一始点最短経路)
     - [ZeroOneBFS (01-BFS・重み0/1最短経路)](#zeroonebfs-01-bfs重み01最短経路)
@@ -45,12 +58,13 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
     - [EulerTour (オイラーツアー・LCA)](#eulertour)
     - [LowestCommonAncestor (LCA・木上の重み付き最短距離・パスJump)](#lowestcommonancestor)
     - [TreeDiameter (木の直径・パス復元・中心・最遠点距離)](#treediameter-木の直径パス復元中心最遠点距離)
+    - [TreeMo (木上のMo's・静的パス上頂点/辺クエリ)](#treemo-木上のmos静的パス上頂点辺クエリ)
+    - [FunctionalGraph / MonoidFunctionalGraph (有向出次数1グラフ・サイクル分解・モノイド付きダブリング)](#functionalgraph--monoidfunctionalgraph-有向出次数1グラフサイクル分解モノイド付きダブリング)
   - [4. 数学・数論 (Math & Number Theory)](#4-数学数論-math--number-theory)
-    - [NumberTheory (高速数論・素因数分解・CRT)](#numbertheory-高速数論素因数分解crt)
+    - [NumberTheory (高速数論・素因数分解・CRT・一次不定方程式)](#numbertheory-高速数論素因数分解crt一次不定方程式)
     - [Prime (巨大素数判定・素因数分解・線形篩・区間篩)](#prime)
     - [OsakSieve (osa_k法・最小素因数SPF高速素因数分解)](#osaksieve-osa_k法最小素因数spf高速素因数分解)
     - [BiCoef (二項係数・順列・重複組合せ)](#bicoef-二項係数順列重複組合せ)
-    - [LinearDiophantine (一次不定方程式)](#lineardiophantine-一次不定方程式)
     - [Matrix (半環対応汎用行列累乗)](#matrix-半環対応汎用行列累乗)
   - [5. 幾何 (Geometry)](#5-幾何-geometry)
     - [Geometry (2次元計算幾何)](#geometry-2次元計算幾何)
@@ -98,9 +112,23 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
 | 区間多重集合一致・区間順列判定・状態ハッシュ | `ZobristHash` / `DynamicZobristHash` | 構築 $O(N)$<br>クエリ $O(1)$ / $O(\log N)$ | `ZobristHash.hpp` |
 | 区間の集合管理・マージ・被覆長・mex・区間色塗り | `IntervalSet` / `IntervalMap` | ならし $O(\log N)$ / クエリ $O(\log N)$ | `IntervalSet.hpp` |
 | 3次元以上の多次元累積和・多次元いもす法 | `MultiDimensionalPrefixSum` / `MultiDimensionalImos` / `PrefixSum3D` | 構築 $O(D \cdot \prod N_k)$<br>クエリ $O(2^D)$ / $O(1)$ | `MultiDimensionalCumulativeSum.hpp` |
+| 静的配列の区間範囲カウント・範囲総和・前後値・k番目 | `MergeSortTree<T, SumT>` | 構築 $O(N \log N)$<br>クエリ $O(\log^2 N)$ | `MergeSortTree.hpp` |
+| 静的配列の区間 k番目・頻度・範囲和・下位/上位k和・XOR極値 | `WaveletMatrix<T, SumT>` / `BitWaveletMatrix<Int>` | 構築 $O(N \log M)$<br>クエリ $O(\log M)$ | `WaveletMatrix.hpp` |
+| 傾きが単調な一次関数群 $ax+b$ の最小値・最大値 (CHT) | `MonotoneCHT<T, isMin>` | 追加 償却 $O(1)$<br>クエリ $O(\log N)$ / 償却 $O(1)$ | `CHT.hpp` |
+| 傾き任意・クエリ任意の一次関数群 $ax+b$ の最小値・最大値 | `DynamicCHT<T, isMin>` | 追加・クエリ $O(\log N)$ | `CHT.hpp` |
+| 巨大平面 $10^9 \times 10^9$ の点更新・矩形領域クエリ | `DynamicSegTree2D<S, op, e>` | クエリ $O(\log X \log Y)$ | `DynamicSegTree2D.hpp` |
+| 巨大座標 $10^9$ での区間作用・区間集約・二分探索 | `LazyDynamicSegTree<...>` | クエリ $O(\log X)$ | `LazyDynamicSegTree.hpp` |
+| 巨大平面での矩形作用・矩形集約 / 矩形加算和 | `LazyDynamicSegTree2D` / `LazyDynamicAddSum2D` | 矩形加算和 $O(\log X \log Y)$ | `LazyDynamicSegTree2D.hpp` |
+| 過去バージョンの保持・分岐と区間作用・区間コピー | `LazyPersistentSegTree<...>` | 更新・取得・区間コピー $O(\log N)$ | `LazyPersistentSegTree.hpp` |
+| 2D 過去バージョン保持・1点更新・矩形領域クエリ | `PersistentSegTree2D<S, op, e>` | 更新・取得 $O(\log X \log Y)$ | `PersistentSegTree2D.hpp` |
+| 2D 過去バージョン保持・矩形作用・矩形加算和 | `LazyPersistentSegTree2D` / `LazyPersistentAddSum2D` | 矩形加算和 $O(\log X \log Y)$ | `LazyPersistentSegTree2D.hpp` |
+| 区間 chmin / chmax / add / update と区間 min / max / sum | `SegTreeBeats` | ならし $O(\log N)$ 〜 $O(\log^2 N)$ | `SegTreeBeats.hpp` |
+| 任意モノイド（非可換可）の区間クエリ $O(1)$ ＋ 1 点更新 $O(\sqrt{N})$ | `SqrtTree<S, op, e>` | 構築 $O(N \log \log N)$<br>取得 $O(1)$ / 更新 $O(\sqrt{N})$ | `SqrtTree.hpp` |
 | 文字列一致判定・点更新クエリ・回文判定 | `DoubleRollingHash` | ハッシュ取得 $O(1)$ / 更新 $O(\log N)$<br>LCP $O(\log N)$ | `DoubleRollingHash.hpp` |
 | 文字列の任意位置挿入・削除・区間文字種数 | `DynamicStringTreap` | 各種操作 $O(\log N)$ | `DynamicStringTreap.hpp` |
 | 複数文字列のプレフィックス検索・辞書 | `Trie` / `MapTrie<T>` | 挿入・検索 $O(|S|)$ | `Trie.hpp` |
+| 文字列・配列の全中心の最長回文半径・任意区間回文判定・回文総数 | `Manacher` | 構築 $O(N)$<br>判定 $O(1)$ | `Manacher.hpp` |
+| 異なる部分文字列数・出現回数・初回位置・LCS・辞書順 k 番目 | `SuffixAutomaton<SIGMA, BASE>` / `MapSuffixAutomaton<T>` | 構築 $O(N)$ / $O(N \log |\Sigma|)$<br>検索 $O(|P|)$ / $O(|P| \log |\Sigma|)$ | `SuffixAutomaton.hpp` |
 | 単一始点・多始点・グリッド最短経路・経路復元 | `dijkstra`, `Dijkstra<T>`, `dijkstra_grid` | $O((V + E) \log V)$ | `Dijkstra.hpp` |
 | 重み 0 / 1 のグラフ・グリッド最短経路 | `zero_one_bfs`, `ZeroOneBFS<T>`, `zero_one_bfs_grid` | $O(V + E)$ | `ZeroOneBFS.hpp` |
 | 負辺・最長路・SPFA・最小平均閉路・Johnson APSP | `BellmanFord` | $O(VE)$ / $O(VE \log V)$ | `BellmanFord.hpp` |
@@ -110,13 +138,15 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
 | 木の部分木クエリ・LCA・頂点間距離 | `EulerTour` | 構築 $O(N \log N)$<br>LCA $O(1)$ | `EulerTour.hpp` |
 | 木の2点間LCA・重み付き距離・パスJump | `LowestCommonAncestor<T>` (`LCA`) | 構築 $O(N \log N)$<br>クエリ $O(\log N)$ | `LowestCommonAncestor.hpp` |
 | 木の直径・両端点・パス復元・木の中心・最遠点距離 | `TreeDiameter<T>` | $O(N)$ | `TreeDiameter.hpp` |
+| 木上のオフラインパスクエリ（頂点/辺の色の種類数・頻度等） | `TreeMo` | 構築 $O(N)$<br>クエリ処理 全体 $O(N\sqrt{Q})$ | `TreeMo.hpp` |
+| Functional Graph のサイクル分解・到達距離・巨大 $k$ 回遷移・モノイド集約ジャンプ | `FunctionalGraph` / `MonoidFunctionalGraph` | 構築 $O(N)$ / $O(N \log K)$<br>遷移 $O(\log N)$ / $O(\log k)$ | `FunctionalGraph.hpp` |
 | 高速素数判定 ($N \le 10^{18}$) | `miller_rabin(n)` | $O(k \log^3 n)$ | `NumberTheory.hpp` |
 | 素数判定・素因数分解・線形篩・区間篩 | `Prime` / `PrimeSieve` | クエリ $O(\log X)$ / $O(N^{1/4})$ | `Prime.hpp` |
 | osa_k法（最小素因数 SPF による高速素因数分解・約数列挙） | `OsakSieve` | 前計算 $O(N)$<br>クエリ $O(\log X)$ | `OsakSieve.hpp` |
 | 高速素因数分解 ($N \le 10^{18}$) | `pollard_rho(n)` / `factorize(n)` | $O(N^{1/4})$ | `NumberTheory.hpp` |
-| 拡張ユークリッド互除法・中国剰余定理 | `extgcd`, `modinv`, `crt` | $O(\log(\min(a, b)))$ | `NumberTheory.hpp` |
+| 拡張ユークリッド互除法・中国剰余定理 | `NumberTheory::extgcd`, `mod_inv`, `crt` | $O(\log(\min(a, b)))$ | `NumberTheory.hpp` |
 | 順列・組合せ ($nPr, nCr, nHr$) の高速計算 | `BiCoef<mint>` | 前計算 $O(N)$<br>クエリ $O(1)$ | `BiCoef.hpp` |
-| 一次不定方程式 $ax + by = c$ の整数解 | `LinearDiophantine` | $O(\log(\min(a, b)))$ | `LinearDiophantine.hpp` |
+| 一次不定方程式 $ax + by = c$ の整数解 | `NumberTheory::LinearDiophantine` | $O(\log(\min(a, b)))$ | `NumberTheory.hpp` |
 | 遷移の高速化・グリッドパス数・最短路DP | `Matrix<T, Semiring>` | $O(K^3 \log N)$ | `Matrix.hpp` |
 | 幾何交差判定・凸包・点内外判定・円交差 | `Geometry` | 凸包 $O(N \log N)$ ほか | `Geometry.hpp` |
 | 単峰性関数の極値探索（実数・整数） | `ternary_search_real` / `ternary_search_int` | 実数 $O(\text{iter})$ / 整数 $O(\log_{1.5} W)$ | `TernarySearch.hpp` |
@@ -4649,6 +4679,4403 @@ struct TreeMerge {
 
 ---
 
+#### MergeSortTree (マージソート木)
+静的配列の各区間をソート済み配列および累積和として保持し、任意区間 `[l, r)` に対する値の範囲カウント・範囲総和・最小/最大・前後値・k 番目取得を行うデータ構造です。
+- **ファイル**: `mylib/MergeSortTree.hpp`
+- **計算量**:
+  - 構築: $O(N \log N)$（空間 $O(N \log N)$）
+  - 範囲カウント・範囲総和・前後値 (`count_*`, `sum_*`, `prev_*`, `next_*`): $O(\log^2 N)$
+  - 区間全体の最小・最大・総和 (`min_value`, `max_value`, `sum_all`): $O(\log N)$
+  - $k$ 番目取得 (`kth_smallest`, `kth_largest`): $O(\log^3 N)$
+
+```cpp
+#include "mylib/MergeSortTree.hpp"
+
+vector<long long> a = {5, 1, 4, 1, 5, 9, 2, 6};
+MergeSortTree<long long> mst(a);
+
+int cnt = mst.count_range(1, 6, 2, 6);               // 2 <= a[i] < 6 in [1, 6)
+long long s = mst.sum_less_equal(0, 8, 5);           // <= 5 の総和
+auto [c, sum] = mst.count_and_sum_range(0, 8, 2, 7); // 範囲内の {個数, 総和}
+auto nx = mst.next_or_equal(1, 7, 3);                // >= 3 の最小値 (optional)
+long long kth = mst.kth_smallest(0, 8, 3);           // 0-indexed で 3 番目に小さい値
+```
+
+<details>
+<summary><b>ソースコードを展開 (MergeSortTree.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <cstdint>
+#include <optional>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+using namespace std;
+
+// マージソート木 (Merge Sort Tree)
+// 静的配列 A に対し、各ノードで区間をソート済み配列として保持するボトムアップ型セグメント木。
+// 任意区間 [l, r) に対する値の範囲カウント・範囲総和・最小/最大・前後値・k番目取得を処理する。
+//
+// 構築: O(N log N) (空間: O(N log N))
+// クエリ: 個数・和・前後値 O(log^2 N) / 区間全体最小・最大・総和 O(log N) / k番目 O(log^3 N)
+// ※ 値の種類数や N が大きく k番目クエリを多用する場合は O(log N) で処理できる WaveletMatrix.hpp を推奨。
+template <typename T = long long, typename SumT = long long>
+struct MergeSortTree {
+  static constexpr bool HAS_SUM = is_arithmetic_v<T>;
+
+  int n;
+  vector<vector<T>> tree;
+  vector<vector<SumT>> pref;
+
+  MergeSortTree() : n(0) {}
+  explicit MergeSortTree(const vector<T> &v) { build(v); }
+
+  void build(const vector<T> &v) {
+    n = (int)v.size();
+    tree.assign(2 * n, {});
+    pref.clear();
+    if (n == 0)
+      return;
+
+    for (int i = 0; i < n; ++i) {
+      tree[n + i] = {v[i]};
+    }
+    for (int i = n - 1; i >= 1; --i) {
+      tree[i].resize(tree[i << 1].size() + tree[i << 1 | 1].size());
+      merge(tree[i << 1].begin(), tree[i << 1].end(),
+            tree[i << 1 | 1].begin(), tree[i << 1 | 1].end(),
+            tree[i].begin());
+    }
+
+    if constexpr (HAS_SUM) {
+      pref.resize(2 * n);
+      for (int i = 1; i < 2 * n; ++i) {
+        pref[i].resize(tree[i].size() + 1, SumT(0));
+        for (size_t j = 0; j < tree[i].size(); ++j) {
+          pref[i][j + 1] = pref[i][j] + static_cast<SumT>(tree[i][j]);
+        }
+      }
+    }
+  }
+
+  int size() const { return n; }
+
+  const T &get(int i) const {
+    assert(0 <= i && i < n);
+    return tree[n + i][0];
+  }
+
+  const T &operator[](int i) const { return get(i); }
+
+  // --- 個数カウントクエリ (すべて半開区間 [l, r), O(log^2 N)) ---
+
+  // [l, r) で x 未満 (< x) の要素数
+  int count_less(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    int res = 0;
+    for_each_node(l, r, [&](int idx) {
+      res += (int)(lower_bound(tree[idx].begin(), tree[idx].end(), x) -
+                   tree[idx].begin());
+    });
+    return res;
+  }
+
+  // [l, r) で x 以下 (<= x) の要素数
+  int count_less_equal(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    int res = 0;
+    for_each_node(l, r, [&](int idx) {
+      res += (int)(upper_bound(tree[idx].begin(), tree[idx].end(), x) -
+                   tree[idx].begin());
+    });
+    return res;
+  }
+
+  // [l, r) で x より大きい (> x) の要素数
+  int count_greater(int l, int r, const T &x) const {
+    return (r - l) - count_less_equal(l, r, x);
+  }
+
+  // [l, r) で x 以上 (>= x) の要素数
+  int count_greater_equal(int l, int r, const T &x) const {
+    return (r - l) - count_less(l, r, x);
+  }
+
+  // [l, r) で x に等しい (== x) の要素数
+  int count_equal(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    int res = 0;
+    for_each_node(l, r, [&](int idx) {
+      auto [it1, it2] = equal_range(tree[idx].begin(), tree[idx].end(), x);
+      res += (int)(it2 - it1);
+    });
+    return res;
+  }
+
+  // [l, r) で low <= a_i < high の要素数
+  int count_range(int l, int r, const T &low, const T &high) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r || !(low < high))
+      return 0;
+    int res = 0;
+    for_each_node(l, r, [&](int idx) {
+      auto it1 = lower_bound(tree[idx].begin(), tree[idx].end(), low);
+      auto it2 = lower_bound(it1, tree[idx].end(), high);
+      res += (int)(it2 - it1);
+    });
+    return res;
+  }
+
+  // [l, r) で low <= a_i <= high の要素数
+  int count_range_closed(int l, int r, const T &low, const T &high) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r || high < low)
+      return 0;
+    int res = 0;
+    for_each_node(l, r, [&](int idx) {
+      auto it1 = lower_bound(tree[idx].begin(), tree[idx].end(), low);
+      auto it2 = upper_bound(it1, tree[idx].end(), high);
+      res += (int)(it2 - it1);
+    });
+    return res;
+  }
+
+  // --- 総和クエリ (算術型 T のみ利用可能, 半開区間 [l, r)) ---
+
+  // [l, r) の全要素の総和 (O(log N))
+  SumT sum_all(int l, int r) const {
+    static_assert(HAS_SUM, "sum_all requires arithmetic element type T.");
+    assert(0 <= l && l <= r && r <= n);
+    SumT res(0);
+    for_each_node(l, r, [&](int idx) { res += pref[idx].back(); });
+    return res;
+  }
+
+  // [l, r) で x 未満 (< x) の要素の {個数, 総和} (O(log^2 N))
+  pair<int, SumT> count_and_sum_less(int l, int r, const T &x) const {
+    static_assert(HAS_SUM, "count_and_sum_less requires arithmetic type T.");
+    assert(0 <= l && l <= r && r <= n);
+    int cnt = 0;
+    SumT sum(0);
+    for_each_node(l, r, [&](int idx) {
+      int pos = (int)(lower_bound(tree[idx].begin(), tree[idx].end(), x) -
+                      tree[idx].begin());
+      cnt += pos;
+      sum += pref[idx][pos];
+    });
+    return {cnt, sum};
+  }
+
+  // [l, r) で x 以下 (<= x) の要素の {個数, 総和} (O(log^2 N))
+  pair<int, SumT> count_and_sum_less_equal(int l, int r, const T &x) const {
+    static_assert(HAS_SUM, "count_and_sum_less_equal requires arithmetic type T.");
+    assert(0 <= l && l <= r && r <= n);
+    int cnt = 0;
+    SumT sum(0);
+    for_each_node(l, r, [&](int idx) {
+      int pos = (int)(upper_bound(tree[idx].begin(), tree[idx].end(), x) -
+                      tree[idx].begin());
+      cnt += pos;
+      sum += pref[idx][pos];
+    });
+    return {cnt, sum};
+  }
+
+  // [l, r) で low <= a_i < high の要素の {個数, 総和} (O(log^2 N))
+  pair<int, SumT> count_and_sum_range(int l, int r, const T &low,
+                                      const T &high) const {
+    static_assert(HAS_SUM, "count_and_sum_range requires arithmetic type T.");
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r || !(low < high))
+      return {0, SumT(0)};
+    int cnt = 0;
+    SumT sum(0);
+    for_each_node(l, r, [&](int idx) {
+      auto it1 = lower_bound(tree[idx].begin(), tree[idx].end(), low);
+      auto it2 = lower_bound(it1, tree[idx].end(), high);
+      int p1 = (int)(it1 - tree[idx].begin());
+      int p2 = (int)(it2 - tree[idx].begin());
+      cnt += p2 - p1;
+      sum += pref[idx][p2] - pref[idx][p1];
+    });
+    return {cnt, sum};
+  }
+
+  SumT sum_less(int l, int r, const T &x) const {
+    return count_and_sum_less(l, r, x).second;
+  }
+
+  SumT sum_less_equal(int l, int r, const T &x) const {
+    return count_and_sum_less_equal(l, r, x).second;
+  }
+
+  SumT sum_greater(int l, int r, const T &x) const {
+    static_assert(HAS_SUM, "sum_greater requires arithmetic element type T.");
+    assert(0 <= l && l <= r && r <= n);
+    SumT sum(0);
+    for_each_node(l, r, [&](int idx) {
+      int pos = (int)(upper_bound(tree[idx].begin(), tree[idx].end(), x) -
+                      tree[idx].begin());
+      sum += pref[idx].back() - pref[idx][pos];
+    });
+    return sum;
+  }
+
+  SumT sum_greater_equal(int l, int r, const T &x) const {
+    static_assert(HAS_SUM, "sum_greater_equal requires arithmetic type T.");
+    assert(0 <= l && l <= r && r <= n);
+    SumT sum(0);
+    for_each_node(l, r, [&](int idx) {
+      int pos = (int)(lower_bound(tree[idx].begin(), tree[idx].end(), x) -
+                      tree[idx].begin());
+      sum += pref[idx].back() - pref[idx][pos];
+    });
+    return sum;
+  }
+
+  SumT sum_range(int l, int r, const T &low, const T &high) const {
+    return count_and_sum_range(l, r, low, high).second;
+  }
+
+  SumT sum_range_closed(int l, int r, const T &low, const T &high) const {
+    static_assert(HAS_SUM, "sum_range_closed requires arithmetic type T.");
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r || high < low)
+      return SumT(0);
+    SumT sum(0);
+    for_each_node(l, r, [&](int idx) {
+      auto it1 = lower_bound(tree[idx].begin(), tree[idx].end(), low);
+      auto it2 = upper_bound(it1, tree[idx].end(), high);
+      int p1 = (int)(it1 - tree[idx].begin());
+      int p2 = (int)(it2 - tree[idx].begin());
+      sum += pref[idx][p2] - pref[idx][p1];
+    });
+    return sum;
+  }
+
+  // --- 値取得・順序クエリ ---
+
+  // [l, r) の最小値 (O(log N))
+  T min_value(int l, int r) const {
+    assert(0 <= l && l < r && r <= n);
+    optional<T> res;
+    for_each_node(l, r, [&](int idx) {
+      if (!res || tree[idx].front() < *res)
+        res = tree[idx].front();
+    });
+    return *res;
+  }
+
+  // [l, r) の最大値 (O(log N))
+  T max_value(int l, int r) const {
+    assert(0 <= l && l < r && r <= n);
+    optional<T> res;
+    for_each_node(l, r, [&](int idx) {
+      if (!res || *res < tree[idx].back())
+        res = tree[idx].back();
+    });
+    return *res;
+  }
+
+  // [l, r) で x 未満 (< x) の最大値 (O(log^2 N))
+  optional<T> prev_value(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    optional<T> res;
+    for_each_node(l, r, [&](int idx) {
+      auto it = lower_bound(tree[idx].begin(), tree[idx].end(), x);
+      if (it != tree[idx].begin()) {
+        --it;
+        if (!res || *res < *it)
+          res = *it;
+      }
+    });
+    return res;
+  }
+
+  // [l, r) で x 以下 (<= x) の最大値 (O(log^2 N))
+  optional<T> prev_or_equal(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    optional<T> res;
+    for_each_node(l, r, [&](int idx) {
+      auto it = upper_bound(tree[idx].begin(), tree[idx].end(), x);
+      if (it != tree[idx].begin()) {
+        --it;
+        if (!res || *res < *it)
+          res = *it;
+      }
+    });
+    return res;
+  }
+
+  // [l, r) で x より大きい (> x) の最小値 (O(log^2 N))
+  optional<T> next_value(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    optional<T> res;
+    for_each_node(l, r, [&](int idx) {
+      auto it = upper_bound(tree[idx].begin(), tree[idx].end(), x);
+      if (it != tree[idx].end()) {
+        if (!res || *it < *res)
+          res = *it;
+      }
+    });
+    return res;
+  }
+
+  // [l, r) で x 以上 (>= x) の最小値 (O(log^2 N))
+  optional<T> next_or_equal(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    optional<T> res;
+    for_each_node(l, r, [&](int idx) {
+      auto it = lower_bound(tree[idx].begin(), tree[idx].end(), x);
+      if (it != tree[idx].end()) {
+        if (!res || *it < *res)
+          res = *it;
+      }
+    });
+    return res;
+  }
+
+  // [l, r) で k 番目に小さい値 (0-indexed, O(log^3 N))
+  T kth_smallest(int l, int r, int k) const {
+    assert(0 <= l && l < r && r <= n);
+    assert(0 <= k && k < r - l);
+    vector<int> nodes;
+    nodes.reserve(64);
+    for_each_node(l, r, [&](int idx) { nodes.push_back(idx); });
+
+    const vector<T> &sorted = tree[1];
+    int lo = 0, hi = n - 1;
+    while (lo < hi) {
+      int mid = lo + (hi - lo) / 2;
+      const T &cand = sorted[mid];
+      int cnt = 0;
+      for (int idx : nodes) {
+        cnt += (int)(upper_bound(tree[idx].begin(), tree[idx].end(), cand) -
+                     tree[idx].begin());
+      }
+      if (cnt > k) {
+        hi = mid;
+      } else {
+        lo = mid + 1;
+      }
+    }
+    return sorted[lo];
+  }
+
+  // [l, r) で k 番目に大きい値 (0-indexed, O(log^3 N))
+  T kth_largest(int l, int r, int k) const {
+    assert(0 <= l && l < r && r <= n);
+    assert(0 <= k && k < r - l);
+    return kth_smallest(l, r, (r - l - 1) - k);
+  }
+
+private:
+  template <typename F> void for_each_node(int l, int r, F &&fn) const {
+    for (int li = l + n, ri = r + n; li < ri; li >>= 1, ri >>= 1) {
+      if (li & 1)
+        fn(li++);
+      if (ri & 1)
+        fn(--ri);
+    }
+  }
+};
+```
+
+</details>
+
+---
+
+#### WaveletMatrix / BitWaveletMatrix (ウェーブレット行列)
+簡潔ビットベクトルにより静的な配列の区間 `[l, r)` に対する $k$ 番目取得・値頻度・範囲カウント・前後値・範囲総和・下位/上位 $k$ 個和・出現頻度上位 $k$ 個を $O(\log M)$（$M$: 値の種類数）で高速に処理します。
+さらに非負整数特化の `BitWaveletMatrix` では、区間要素に `xor_val` を XOR した値の最小/最大/$k$ 番目 (`min_xor`, `max_xor`, `kth_xor`) も $O(\log \max A_i)$ で求められます。
+- **ファイル**: `mylib/WaveletMatrix.hpp`
+- **計算量**:
+  - 構築: $O(N \log M)$
+  - 1点取得・頻度・`kth_smallest`・`count_*`・`sum_*`・`kth_smallest_sum`・前後値: $O(\log M)$
+  - 出現回数上位 $k$ 個 (`top_k_freq`): $O(k \log M)$
+  - `BitWaveletMatrix` の各クエリ・`min_xor` / `max_xor` / `kth_xor`: $O(\log \max A_i)$
+
+```cpp
+#include "mylib/WaveletMatrix.hpp"
+
+// 1. 座標圧縮版 WaveletMatrix (負の数・10^18・文字列等にも対応)
+vector<long long> a = {3, -1, 4, 1, 5, 9, 2, 6, 5};
+WaveletMatrix<long long> wm(a);
+
+long long kth = wm.kth_smallest(1, 7, 2);       // [1, 7) で 2 番目に小さい値 (0-indexed)
+int freq = wm.count_equal(0, 9, 5);             // [0, 9) の 5 の個数
+int in_rng = wm.range_freq(0, 9, 1, 6);         // 1 <= a[i] < 6 の個数
+long long s_rng = wm.sum_range(0, 9, 1, 6);     // 1 <= a[i] < 6 の総和
+long long s_low = wm.kth_smallest_sum(1, 7, 3); // [1, 7) の小さい方から 3 個の和
+auto top2 = wm.top_k_freq(0, 9, 2);             // 出現回数上位 2 個 {値, 回数}
+auto prev = wm.prev_value(0, 9, 4);             // 4 未満の最大値 (optional)
+
+// 2. 生ビット版 BitWaveletMatrix (区間 XOR 極値クエリ向け)
+vector<uint64_t> b = {3, 10, 5, 25, 2, 8};
+BitWaveletMatrix<uint64_t> bwm(b);
+uint64_t mn_x = bwm.min_xor(1, 5, 7);           // min_{1<=i<5} (b[i] ^ 7)
+uint64_t mx_x = bwm.max_xor(1, 5, 7);           // max_{1<=i<5} (b[i] ^ 7)
+```
+
+<details>
+<summary><b>ソースコードを展開 (WaveletMatrix.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <queue>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+using namespace std;
+
+namespace wm_internal {
+
+// 簡潔ビットベクトル (Succinct Bit Vector)
+// 長さ N に対して [0, r) の 0 / 1 の個数 (rank) を O(1) で計算する。
+struct BitVector {
+  int n;
+  vector<uint64_t> bits;
+  vector<int> sum;
+
+  BitVector() : n(0) {}
+  explicit BitVector(int n)
+      : n(n), bits((n >> 6) + 1, 0ULL), sum((n >> 6) + 1, 0) {}
+
+  void set(int i) { bits[i >> 6] |= (1ULL << (i & 63)); }
+
+  void build() {
+    for (size_t i = 1; i < bits.size(); ++i) {
+      sum[i] = sum[i - 1] + __builtin_popcountll(bits[i - 1]);
+    }
+  }
+
+  bool access(int i) const { return (bits[i >> 6] >> (i & 63)) & 1ULL; }
+
+  // [0, r) に含まれる 1 の個数 (O(1))
+  int rank1(int r) const {
+    uint64_t mask = (1ULL << (r & 63)) - 1ULL;
+    return sum[r >> 6] + __builtin_popcountll(bits[r >> 6] & mask);
+  }
+
+  // [0, r) に含まれる 0 の個数 (O(1))
+  int rank0(int r) const { return r - rank1(r); }
+
+  // [0, r) に含まれる bit の個数 (O(1))
+  int rank(bool bit, int r) const { return bit ? rank1(r) : rank0(r); }
+};
+
+} // namespace wm_internal
+
+// ウェーブレット行列 (Wavelet Matrix / 座標圧縮版)
+// 負の数や 10^18 級・浮動小数・文字列などの任意の比較可能型 T に対応し、
+// 区間 [l, r) の k番目・頻度・範囲カウント・前後値・範囲総和・上位k頻度・下位/上位k個和を
+// すべて O(log M) (M = 値の種類数 <= N) で処理する。
+//
+// 構築: O(N log M)
+// クエリ: O(log M) (top_k_freq は O(k log M))
+template <typename T = long long, typename SumT = long long,
+          bool EnableSum = is_arithmetic_v<T>>
+struct WaveletMatrix {
+  int n, log;
+  vector<T> vals;
+  vector<wm_internal::BitVector> bv;
+  vector<int> mid;
+  vector<vector<SumT>> sum_mat;
+
+  WaveletMatrix() : n(0), log(0) {}
+  explicit WaveletMatrix(const vector<T> &v) { build(v); }
+
+  void build(const vector<T> &v) {
+    n = (int)v.size();
+    vals.clear();
+    bv.clear();
+    mid.clear();
+    sum_mat.clear();
+    log = 0;
+    if (n == 0)
+      return;
+
+    vals = v;
+    sort(vals.begin(), vals.end());
+    vals.erase(unique(vals.begin(), vals.end()), vals.end());
+
+    int m = (int)vals.size();
+    while ((1ULL << log) < (unsigned long long)m) {
+      log++;
+    }
+
+    vector<int> cur(n), nxt(n);
+    for (int i = 0; i < n; ++i) {
+      cur[i] = (int)(lower_bound(vals.begin(), vals.end(), v[i]) - vals.begin());
+    }
+
+    bv.resize(log);
+    mid.resize(log);
+    if constexpr (EnableSum) {
+      sum_mat.assign(log + 1, vector<SumT>(n + 1, SumT(0)));
+    }
+
+    for (int d = 0; d < log; ++d) {
+      if constexpr (EnableSum) {
+        for (int i = 0; i < n; ++i) {
+          sum_mat[d][i + 1] = sum_mat[d][i] + static_cast<SumT>(vals[cur[i]]);
+        }
+      }
+
+      bv[d] = wm_internal::BitVector(n);
+      int shift = log - 1 - d;
+      int zero_cnt = 0;
+      for (int i = 0; i < n; ++i) {
+        if ((cur[i] >> shift) & 1) {
+          bv[d].set(i);
+        } else {
+          zero_cnt++;
+        }
+      }
+      bv[d].build();
+      mid[d] = zero_cnt;
+
+      int z = 0, o = zero_cnt;
+      for (int i = 0; i < n; ++i) {
+        if ((cur[i] >> shift) & 1) {
+          nxt[o++] = cur[i];
+        } else {
+          nxt[z++] = cur[i];
+        }
+      }
+      cur.swap(nxt);
+    }
+
+    if constexpr (EnableSum) {
+      for (int i = 0; i < n; ++i) {
+        sum_mat[log][i + 1] = sum_mat[log][i] + static_cast<SumT>(vals[cur[i]]);
+      }
+    }
+  }
+
+  int size() const { return n; }
+
+  // 元の配列の A[i] を取得 (O(log M))
+  T access(int i) const {
+    assert(0 <= i && i < n);
+    int id = 0;
+    for (int d = 0; d < log; ++d) {
+      bool bit = bv[d].access(i);
+      if (bit) {
+        id |= 1 << (log - 1 - d);
+        i = mid[d] + bv[d].rank1(i);
+      } else {
+        i = bv[d].rank0(i);
+      }
+    }
+    return vals[id];
+  }
+
+  T operator[](int i) const { return access(i); }
+
+  // [0, r) に含まれる x の個数 (O(log M))
+  int rank(int r, const T &x) const { return rank(0, r, x); }
+
+  // [l, r) に含まれる x の個数 (O(log M))
+  int rank(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return 0;
+    auto it = lower_bound(vals.begin(), vals.end(), x);
+    if (it == vals.end() || x < *it)
+      return 0;
+    int id = (int)(it - vals.begin());
+    for (int d = 0; d < log; ++d) {
+      bool bit = (id >> (log - 1 - d)) & 1;
+      if (bit) {
+        l = mid[d] + bv[d].rank1(l);
+        r = mid[d] + bv[d].rank1(r);
+      } else {
+        l = bv[d].rank0(l);
+        r = bv[d].rank0(r);
+      }
+      if (l == r)
+        return 0;
+    }
+    return r - l;
+  }
+
+  int count_equal(int l, int r, const T &x) const { return rank(l, r, x); }
+
+  // [l, r) で k 番目に小さい値 (0-indexed, O(log M))
+  T kth_smallest(int l, int r, int k) const {
+    assert(0 <= l && l < r && r <= n);
+    assert(0 <= k && k < r - l);
+    int id = 0;
+    for (int d = 0; d < log; ++d) {
+      int l0 = bv[d].rank0(l);
+      int r0 = bv[d].rank0(r);
+      int cnt0 = r0 - l0;
+      if (k < cnt0) {
+        l = l0;
+        r = r0;
+      } else {
+        k -= cnt0;
+        id |= 1 << (log - 1 - d);
+        l = mid[d] + (l - l0);
+        r = mid[d] + (r - r0);
+      }
+    }
+    return vals[id];
+  }
+
+  // [l, r) で k 番目に大きい値 (0-indexed, O(log M))
+  T kth_largest(int l, int r, int k) const {
+    assert(0 <= l && l < r && r <= n);
+    assert(0 <= k && k < r - l);
+    return kth_smallest(l, r, (r - l - 1) - k);
+  }
+
+  T min_value(int l, int r) const { return kth_smallest(l, r, 0); }
+
+  T max_value(int l, int r) const {
+    assert(0 <= l && l < r && r <= n);
+    return kth_smallest(l, r, (r - l) - 1);
+  }
+
+  // [l, r) で x 未満 (< x) の要素数 (O(log M))
+  int count_less(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return 0;
+    int upper_id = (int)(lower_bound(vals.begin(), vals.end(), x) - vals.begin());
+    return count_lt_id(l, r, upper_id);
+  }
+
+  // [l, r) で x 以下 (<= x) の要素数 (O(log M))
+  int count_less_equal(int l, int r, const T &x) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return 0;
+    int upper_id = (int)(upper_bound(vals.begin(), vals.end(), x) - vals.begin());
+    return count_lt_id(l, r, upper_id);
+  }
+
+  // [l, r) で x より大きい (> x) の要素数 (O(log M))
+  int count_greater(int l, int r, const T &x) const {
+    return (r - l) - count_less_equal(l, r, x);
+  }
+
+  // [l, r) で x 以上 (>= x) の要素数 (O(log M))
+  int count_greater_equal(int l, int r, const T &x) const {
+    return (r - l) - count_less(l, r, x);
+  }
+
+  // [l, r) で low <= a_i < high を満たす要素数 (O(log M))
+  int range_freq(int l, int r, const T &low, const T &high) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r || !(low < high))
+      return 0;
+    int id_l = (int)(lower_bound(vals.begin(), vals.end(), low) - vals.begin());
+    int id_r = (int)(lower_bound(vals.begin(), vals.end(), high) - vals.begin());
+    if (id_l >= id_r)
+      return 0;
+    return count_lt_id(l, r, id_r) - count_lt_id(l, r, id_l);
+  }
+
+  int count_range(int l, int r, const T &low, const T &high) const {
+    return range_freq(l, r, low, high);
+  }
+
+  // [l, r) で low <= a_i <= high を満たす要素数 (O(log M))
+  int count_range_closed(int l, int r, const T &low, const T &high) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r || high < low)
+      return 0;
+    int id_l = (int)(lower_bound(vals.begin(), vals.end(), low) - vals.begin());
+    int id_r = (int)(upper_bound(vals.begin(), vals.end(), high) - vals.begin());
+    if (id_l >= id_r)
+      return 0;
+    return count_lt_id(l, r, id_r) - count_lt_id(l, r, id_l);
+  }
+
+  // [l, r) で x 未満 (< x) の最大値 (O(log M))
+  optional<T> prev_value(int l, int r, const T &x) const {
+    int c = count_less(l, r, x);
+    if (c == 0)
+      return nullopt;
+    return kth_smallest(l, r, c - 1);
+  }
+
+  // [l, r) で x 以下 (<= x) の最大値 (O(log M))
+  optional<T> prev_or_equal(int l, int r, const T &x) const {
+    int c = count_less_equal(l, r, x);
+    if (c == 0)
+      return nullopt;
+    return kth_smallest(l, r, c - 1);
+  }
+
+  // [l, r) で x より大きい (> x) の最小値 (O(log M))
+  optional<T> next_value(int l, int r, const T &x) const {
+    int c = count_less_equal(l, r, x);
+    if (c >= r - l)
+      return nullopt;
+    return kth_smallest(l, r, c);
+  }
+
+  // [l, r) で x 以上 (>= x) の最小値 (O(log M))
+  optional<T> next_or_equal(int l, int r, const T &x) const {
+    int c = count_less(l, r, x);
+    if (c >= r - l)
+      return nullopt;
+    return kth_smallest(l, r, c);
+  }
+
+  // [l, r) 内で出現回数が多い上位 k 個の {値, 出現回数} を返す (O(k log M))
+  // 出現回数が同じ場合は値が小さい方を優先する。
+  vector<pair<T, int>> top_k_freq(int l, int r, int k) const {
+    assert(0 <= l && l <= r && r <= n);
+    assert(k >= 0);
+    vector<pair<T, int>> res;
+    if (l == r || k == 0)
+      return res;
+
+    struct State {
+      int cnt, d, id, l, r, min_final_id;
+    };
+    struct Cmp {
+      bool operator()(const State &a, const State &b) const {
+        if (a.cnt != b.cnt)
+          return a.cnt < b.cnt; // 出現回数が多い方を優先
+        if (a.min_final_id != b.min_final_id)
+          return a.min_final_id > b.min_final_id; // 値が小さい方を優先
+        return a.d < b.d;
+      }
+    };
+
+    priority_queue<State, vector<State>, Cmp> pq;
+    pq.push({r - l, 0, 0, l, r, 0});
+
+    while (!pq.empty() && (int)res.size() < k) {
+      auto cur = pq.top();
+      pq.pop();
+      if (cur.d == log) {
+        res.emplace_back(vals[cur.id], cur.cnt);
+        continue;
+      }
+      int l0 = bv[cur.d].rank0(cur.l);
+      int r0 = bv[cur.d].rank0(cur.r);
+      int cnt0 = r0 - l0;
+      int cnt1 = cur.cnt - cnt0;
+      int nd = cur.d + 1;
+      int shift = log - nd;
+      if (cnt0 > 0) {
+        int nid = cur.id << 1;
+        pq.push({cnt0, nd, nid, l0, r0, nid << shift});
+      }
+      if (cnt1 > 0) {
+        int nid = (cur.id << 1) | 1;
+        int nl = mid[cur.d] + (cur.l - l0);
+        int nr = mid[cur.d] + (cur.r - r0);
+        pq.push({cnt1, nd, nid, nl, nr, nid << shift});
+      }
+    }
+    return res;
+  }
+
+  // --- 総和クエリ (EnableSum == true のとき利用可能) ---
+
+  // [l, r) の全要素の総和 (O(1))
+  SumT sum_all(int l, int r) const {
+    static_assert(EnableSum, "sum_all requires EnableSum == true.");
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return SumT(0);
+    return sum_mat[0][r] - sum_mat[0][l];
+  }
+
+  // [l, r) で x 未満 (< x) の要素の {個数, 総和} (O(log M))
+  pair<int, SumT> count_and_sum_less(int l, int r, const T &x) const {
+    static_assert(EnableSum, "count_and_sum_less requires EnableSum == true.");
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return {0, SumT(0)};
+    int upper_id = (int)(lower_bound(vals.begin(), vals.end(), x) - vals.begin());
+    return count_and_sum_lt_id(l, r, upper_id);
+  }
+
+  // [l, r) で x 以下 (<= x) の要素の {個数, 総和} (O(log M))
+  pair<int, SumT> count_and_sum_less_equal(int l, int r, const T &x) const {
+    static_assert(EnableSum,
+                  "count_and_sum_less_equal requires EnableSum == true.");
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return {0, SumT(0)};
+    int upper_id = (int)(upper_bound(vals.begin(), vals.end(), x) - vals.begin());
+    return count_and_sum_lt_id(l, r, upper_id);
+  }
+
+  // [l, r) で low <= a_i < high の要素の {個数, 総和} (O(log M))
+  pair<int, SumT> count_and_sum_range(int l, int r, const T &low,
+                                      const T &high) const {
+    static_assert(EnableSum, "count_and_sum_range requires EnableSum == true.");
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r || !(low < high))
+      return {0, SumT(0)};
+    int id_l = (int)(lower_bound(vals.begin(), vals.end(), low) - vals.begin());
+    int id_r = (int)(lower_bound(vals.begin(), vals.end(), high) - vals.begin());
+    if (id_l >= id_r)
+      return {0, SumT(0)};
+    auto p_r = count_and_sum_lt_id(l, r, id_r);
+    auto p_l = count_and_sum_lt_id(l, r, id_l);
+    return {p_r.first - p_l.first, p_r.second - p_l.second};
+  }
+
+  SumT sum_less(int l, int r, const T &x) const {
+    return count_and_sum_less(l, r, x).second;
+  }
+
+  SumT sum_less_equal(int l, int r, const T &x) const {
+    return count_and_sum_less_equal(l, r, x).second;
+  }
+
+  SumT sum_greater(int l, int r, const T &x) const {
+    return sum_all(l, r) - sum_less_equal(l, r, x);
+  }
+
+  SumT sum_greater_equal(int l, int r, const T &x) const {
+    return sum_all(l, r) - sum_less(l, r, x);
+  }
+
+  SumT sum_range(int l, int r, const T &low, const T &high) const {
+    return count_and_sum_range(l, r, low, high).second;
+  }
+
+  SumT sum_range_closed(int l, int r, const T &low, const T &high) const {
+    static_assert(EnableSum, "sum_range_closed requires EnableSum == true.");
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r || high < low)
+      return SumT(0);
+    int id_l = (int)(lower_bound(vals.begin(), vals.end(), low) - vals.begin());
+    int id_r = (int)(upper_bound(vals.begin(), vals.end(), high) - vals.begin());
+    if (id_l >= id_r)
+      return SumT(0);
+    return count_and_sum_lt_id(l, r, id_r).second -
+           count_and_sum_lt_id(l, r, id_l).second;
+  }
+
+  // [l, r) の小さい方から k 個の総和 (0 <= k <= r - l, O(log M))
+  SumT kth_smallest_sum(int l, int r, int k) const {
+    static_assert(EnableSum, "kth_smallest_sum requires EnableSum == true.");
+    assert(0 <= l && l <= r && r <= n);
+    assert(0 <= k && k <= r - l);
+    if (k == 0)
+      return SumT(0);
+    if (k == r - l)
+      return sum_all(l, r);
+
+    SumT ans(0);
+    int rem = k;
+    for (int d = 0; d < log; ++d) {
+      if (rem == 0)
+        break;
+      int l0 = bv[d].rank0(l);
+      int r0 = bv[d].rank0(r);
+      int cnt0 = r0 - l0;
+      if (rem <= cnt0) {
+        l = l0;
+        r = r0;
+      } else {
+        ans += sum_mat[d + 1][r0] - sum_mat[d + 1][l0];
+        rem -= cnt0;
+        l = mid[d] + (l - l0);
+        r = mid[d] + (r - r0);
+      }
+    }
+    if (rem > 0) {
+      ans += sum_mat[log][l + rem] - sum_mat[log][l];
+    }
+    return ans;
+  }
+
+  // [l, r) の大きい方から k 個の総和 (0 <= k <= r - l, O(log M))
+  SumT kth_largest_sum(int l, int r, int k) const {
+    static_assert(EnableSum, "kth_largest_sum requires EnableSum == true.");
+    assert(0 <= l && l <= r && r <= n);
+    assert(0 <= k && k <= r - l);
+    return sum_all(l, r) - kth_smallest_sum(l, r, (r - l) - k);
+  }
+
+private:
+  int count_lt_id(int l, int r, int upper_id) const {
+    if (upper_id <= 0)
+      return 0;
+    if (upper_id >= (int)vals.size())
+      return r - l;
+    int res = 0;
+    for (int d = 0; d < log; ++d) {
+      bool bit = (upper_id >> (log - 1 - d)) & 1;
+      int l0 = bv[d].rank0(l);
+      int r0 = bv[d].rank0(r);
+      if (bit) {
+        res += r0 - l0;
+        l = mid[d] + (l - l0);
+        r = mid[d] + (r - r0);
+      } else {
+        l = l0;
+        r = r0;
+      }
+      if (l == r)
+        break;
+    }
+    return res;
+  }
+
+  pair<int, SumT> count_and_sum_lt_id(int l, int r, int upper_id) const {
+    if (upper_id <= 0)
+      return {0, SumT(0)};
+    if (upper_id >= (int)vals.size())
+      return {r - l, sum_all(l, r)};
+    int cnt = 0;
+    SumT sum(0);
+    for (int d = 0; d < log; ++d) {
+      bool bit = (upper_id >> (log - 1 - d)) & 1;
+      int l0 = bv[d].rank0(l);
+      int r0 = bv[d].rank0(r);
+      if (bit) {
+        cnt += r0 - l0;
+        sum += sum_mat[d + 1][r0] - sum_mat[d + 1][l0];
+        l = mid[d] + (l - l0);
+        r = mid[d] + (r - r0);
+      } else {
+        l = l0;
+        r = r0;
+      }
+      if (l == r)
+        break;
+    }
+    return {cnt, sum};
+  }
+};
+
+// 生ビット版ウェーブレット行列 (Bit-Level Wavelet Matrix)
+// 非負整数配列 (long long >= 0 や uint64_t) のビット表現をそのまま保持するため、
+// 通常の k番目・頻度・範囲カウントに加えて、区間 XOR 最小値/最大値/k番目 (min_xor / max_xor / kth_xor) を O(log MAX_V) で計算できる。
+template <typename Int = uint64_t> struct BitWaveletMatrix {
+  static_assert(is_integral_v<Int>, "BitWaveletMatrix requires integral type.");
+  using U = make_unsigned_t<Int>;
+  static constexpr int MAX_BITS = (int)(sizeof(U) * 8);
+
+  int n, log;
+  vector<wm_internal::BitVector> bv;
+  vector<int> mid;
+
+  BitWaveletMatrix() : n(0), log(0) {}
+  explicit BitWaveletMatrix(const vector<Int> &v) { build(v); }
+
+  void build(const vector<Int> &v) {
+    n = (int)v.size();
+    bv.clear();
+    mid.clear();
+    log = 0;
+    if (n == 0)
+      return;
+
+    U max_val = 0;
+    vector<U> cur(n), nxt(n);
+    for (int i = 0; i < n; ++i) {
+      if constexpr (is_signed_v<Int>) {
+        assert(v[i] >= 0);
+      }
+      cur[i] = static_cast<U>(v[i]);
+      if (cur[i] > max_val)
+        max_val = cur[i];
+    }
+
+    U tmp = max_val;
+    while (tmp > 0) {
+      log++;
+      tmp >>= 1;
+    }
+
+    bv.resize(log);
+    mid.resize(log);
+
+    for (int d = 0; d < log; ++d) {
+      bv[d] = wm_internal::BitVector(n);
+      int shift = log - 1 - d;
+      int zero_cnt = 0;
+      for (int i = 0; i < n; ++i) {
+        if ((cur[i] >> shift) & U(1)) {
+          bv[d].set(i);
+        } else {
+          zero_cnt++;
+        }
+      }
+      bv[d].build();
+      mid[d] = zero_cnt;
+
+      int z = 0, o = zero_cnt;
+      for (int i = 0; i < n; ++i) {
+        if ((cur[i] >> shift) & U(1)) {
+          nxt[o++] = cur[i];
+        } else {
+          nxt[z++] = cur[i];
+        }
+      }
+      cur.swap(nxt);
+    }
+  }
+
+  int size() const { return n; }
+
+  Int access(int i) const {
+    assert(0 <= i && i < n);
+    U res = 0;
+    for (int d = 0; d < log; ++d) {
+      bool bit = bv[d].access(i);
+      if (bit) {
+        res |= U(1) << (log - 1 - d);
+        i = mid[d] + bv[d].rank1(i);
+      } else {
+        i = bv[d].rank0(i);
+      }
+    }
+    return static_cast<Int>(res);
+  }
+
+  Int operator[](int i) const { return access(i); }
+
+  // [l, r) で k 番目に小さい値 (0-indexed, O(log MAX_V))
+  Int kth_smallest(int l, int r, int k) const {
+    return kth_xor(l, r, k, Int(0));
+  }
+
+  // [l, r) で k 番目に大きい値 (0-indexed, O(log MAX_V))
+  Int kth_largest(int l, int r, int k) const {
+    assert(0 <= l && l < r && r <= n);
+    assert(0 <= k && k < r - l);
+    return kth_xor(l, r, (r - l - 1) - k, Int(0));
+  }
+
+  // [l, r) の各要素に xor_val を XOR した値のうち、k 番目に小さい値 (0-indexed, O(log MAX_V))
+  Int kth_xor(int l, int r, int k, Int xor_val) const {
+    assert(0 <= l && l < r && r <= n);
+    assert(0 <= k && k < r - l);
+    if constexpr (is_signed_v<Int>) {
+      assert(xor_val >= 0);
+    }
+    U uxor = static_cast<U>(xor_val);
+    U res = 0;
+    if (log == 0) {
+      res = uxor;
+    } else if (log < MAX_BITS) {
+      U low_mask = (U(1) << log) - 1;
+      res = uxor & ~low_mask;
+    }
+
+    for (int d = 0; d < log; ++d) {
+      int shift = log - 1 - d;
+      bool xbit = (uxor >> shift) & U(1);
+      int l0 = bv[d].rank0(l);
+      int r0 = bv[d].rank0(r);
+      int cnt0 = r0 - l0;
+      int cnt1 = (r - l) - cnt0;
+
+      if (!xbit) {
+        if (k < cnt0) {
+          l = l0;
+          r = r0;
+        } else {
+          k -= cnt0;
+          res |= U(1) << shift;
+          l = mid[d] + (l - l0);
+          r = mid[d] + (r - r0);
+        }
+      } else {
+        if (k < cnt1) {
+          l = mid[d] + (l - l0);
+          r = mid[d] + (r - r0);
+        } else {
+          k -= cnt1;
+          res |= U(1) << shift;
+          l = l0;
+          r = r0;
+        }
+      }
+    }
+    return static_cast<Int>(res);
+  }
+
+  // [l, r) における min_{l <= i < r} (A[i] ^ xor_val) (O(log MAX_V))
+  Int min_xor(int l, int r, Int xor_val) const { return kth_xor(l, r, 0, xor_val); }
+
+  // [l, r) における max_{l <= i < r} (A[i] ^ xor_val) (O(log MAX_V))
+  Int max_xor(int l, int r, Int xor_val) const {
+    assert(0 <= l && l < r && r <= n);
+    return kth_xor(l, r, (r - l) - 1, xor_val);
+  }
+
+  // [l, r) で x に等しい (== x) の要素数 (O(log MAX_V))
+  int count_equal(int l, int r, Int x) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return 0;
+    if constexpr (is_signed_v<Int>) {
+      if (x < 0)
+        return 0;
+    }
+    U ux = static_cast<U>(x);
+    if (log < MAX_BITS && (ux >> log) > 0)
+      return 0;
+    for (int d = 0; d < log; ++d) {
+      bool bit = (ux >> (log - 1 - d)) & U(1);
+      if (bit) {
+        l = mid[d] + bv[d].rank1(l);
+        r = mid[d] + bv[d].rank1(r);
+      } else {
+        l = bv[d].rank0(l);
+        r = bv[d].rank0(r);
+      }
+      if (l == r)
+        return 0;
+    }
+    return r - l;
+  }
+
+  // [l, r) で x 未満 (< x) の要素数 (O(log MAX_V))
+  int count_less(int l, int r, Int x) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return 0;
+    if constexpr (is_signed_v<Int>) {
+      if (x <= 0)
+        return 0;
+    }
+    U ux = static_cast<U>(x);
+    if (log < MAX_BITS && (ux >> log) > 0)
+      return r - l;
+    if (log == 0)
+      return 0;
+
+    int res = 0;
+    for (int d = 0; d < log; ++d) {
+      bool bit = (ux >> (log - 1 - d)) & U(1);
+      int l0 = bv[d].rank0(l);
+      int r0 = bv[d].rank0(r);
+      if (bit) {
+        res += r0 - l0;
+        l = mid[d] + (l - l0);
+        r = mid[d] + (r - r0);
+      } else {
+        l = l0;
+        r = r0;
+      }
+      if (l == r)
+        break;
+    }
+    return res;
+  }
+
+  // [l, r) で low <= a_i < high の要素数 (O(log MAX_V))
+  int range_freq(int l, int r, Int low, Int high) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r || low >= high)
+      return 0;
+    return count_less(l, r, high) - count_less(l, r, low);
+  }
+};
+```
+
+</details>
+
+---
+
+#### CHT (Convex Hull Trick: MonotoneCHT / DynamicCHT)
+直線群 $y = ax + b$ に対する任意 $x$（または単調 $x$）での最小値 / 最大値クエリを処理する 2 種類の Convex Hull Trick をまとめたライブラリです。
+- **ファイル**: `mylib/CHT.hpp`
+- **含まれる構造体**:
+  - **`MonotoneCHT<T, isMin>`** (`deque` ベース): 傾きが広義単調（昇順/降順両対応）のときに使用。`add(a, b)` 償却 $O(1)$、`query(x)` $O(\log N)$（非破壊）、`query_monotone_inc(x)` / `query_monotone_dec(x)` 償却 $O(1)$。単調性違反は `assert` で検知。
+  - **`DynamicCHT<T, isMin>`** (`multiset` / `LineContainer` 方式): 傾き任意・クエリ任意で使用。`add(a, b)` / `query(x)` ともに $O(\log N)$。負数対応 `div_floor` と `__int128_t` 演算でオーバーフローを防止。
+
+```cpp
+#include "mylib/CHT.hpp"
+
+// 1. 単調 CHT (傾きが広義単調、最小値クエリ)
+MonotoneCHT<long long, true> mcht;
+mcht.add(3, 10);
+mcht.add(1, 2);
+long long v1 = mcht.query(4);              // 任意 x: O(log N) 非破壊
+long long v2 = mcht.query_monotone_inc(1); // 単調増加 x: 償却 O(1)
+
+// 2. 動的 CHT (傾き任意・クエリ任意、最大値クエリ)
+DynamicCHT<long long, false> dcht;
+dcht.add(3, -1);
+dcht.add(-2, 7);
+long long mx = dcht.query(5);              // O(log N)
+```
+
+<details>
+<summary><b>ソースコードを展開 (CHT.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <cassert>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <limits>
+#include <set>
+#include <type_traits>
+
+using namespace std;
+
+// ============================================================================
+// 単調 Convex Hull Trick (MonotoneCHT / Deque ベース)
+// ============================================================================
+// 追加する直線の傾きが広義単調（昇順・降順のどちらにも対応）である場合に、
+// 直線追加 y = ax + b および任意 x クエリ O(log N) / 単調 x クエリ償却 O(1) を処理する。
+//
+// テンプレート引数:
+//   T     : 座標・傾き・切片の型 (デフォルト: long long)
+//   isMin : true で最小値クエリ、false で最大値クエリ
+//
+// 構築・追加: add(a, b) 償却 O(1) (同一傾き重複は有利な方のみ残す。単調性違反は assert)
+// クエリ    : query(x) O(log N) 非破壊 / query_monotone_inc(x), query_monotone_dec(x) 償却 O(1)
+template <typename T = long long, bool isMin = true> struct MonotoneCHT {
+  struct Line {
+    T a, b;
+  };
+
+  using Wide = conditional_t<is_integral_v<T>, __int128_t, long double>;
+
+  deque<Line> dq;
+  bool has_last_a = false;
+  T last_a = 0;
+  int slope_dir = 0; // 0: 未定(同傾きのみ), +1: 広義単調増加, -1: 広義単調減少
+
+  int size() const { return (int)dq.size(); }
+  bool empty() const { return dq.empty(); }
+
+  void clear() {
+    dq.clear();
+    has_last_a = false;
+    last_a = 0;
+    slope_dir = 0;
+  }
+
+  // 直線 y = ax + b を追加 (償却 O(1))
+  void add(T a, T b) {
+    if (has_last_a) {
+      if (a > last_a) {
+        assert(slope_dir != -1 && "MonotoneCHT: slope monotonicity violated (expected non-increasing)");
+        slope_dir = 1;
+      } else if (a < last_a) {
+        assert(slope_dir != 1 && "MonotoneCHT: slope monotonicity violated (expected non-decreasing)");
+        slope_dir = -1;
+      }
+    }
+    has_last_a = true;
+    last_a = a;
+
+    Line nl{a, b};
+    if (dq.empty()) {
+      dq.push_back(nl);
+      return;
+    }
+
+    if (slope_dir == 0) {
+      // これまでの全直線が同じ傾きなので dq.size() == 1
+      if (is_better_intercept(b, dq.back().b)) {
+        dq.back().b = b;
+      }
+      return;
+    }
+
+    // 正規順序 (x -> -∞ が front、x -> +∞ が back):
+    //   isMin == true  なら傾きは左から右へ狭義単調減少 (a1 > a2 > a3)
+    //   isMin == false なら傾きは左から右へ狭義単調増加 (a1 < a2 < a3)
+    bool push_back_side = (slope_dir == -1) ? isMin : !isMin;
+
+    if (push_back_side) {
+      if (a == dq.back().a) {
+        if (!is_better_intercept(b, dq.back().b))
+          return;
+        dq.pop_back();
+      }
+      while (dq.size() >= 2 &&
+             is_bad(dq[dq.size() - 2], dq[dq.size() - 1], nl)) {
+        dq.pop_back();
+      }
+      dq.push_back(nl);
+    } else {
+      if (a == dq.front().a) {
+        if (!is_better_intercept(b, dq.front().b))
+          return;
+        dq.pop_front();
+      }
+      while (dq.size() >= 2 && is_bad(nl, dq[0], dq[1])) {
+        dq.pop_front();
+      }
+      dq.push_front(nl);
+    }
+  }
+
+  // 任意の x に対する最適値を二分探索で返す (非破壊, O(log N))
+  T query(T x) const {
+    assert(!dq.empty());
+    int lo = 0, hi = (int)dq.size() - 1;
+    while (lo < hi) {
+      int mid = lo + (hi - lo) / 2;
+      if (is_better_or_eq(eval_wide(dq[mid + 1], x), eval_wide(dq[mid], x))) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    return static_cast<T>(eval_wide(dq[lo], x));
+  }
+
+  // 広義単調増加するクエリ x に対する最適値を返す (破壊的, 償却 O(1))
+  T query_monotone_inc(T x) {
+    assert(!dq.empty());
+    while (dq.size() >= 2 &&
+           is_better_or_eq(eval_wide(dq[1], x), eval_wide(dq[0], x))) {
+      dq.pop_front();
+    }
+    return static_cast<T>(eval_wide(dq.front(), x));
+  }
+
+  // 広義単調減少するクエリ x に対する最適値を返す (破壊的, 償却 O(1))
+  T query_monotone_dec(T x) {
+    assert(!dq.empty());
+    while (dq.size() >= 2 &&
+           is_better_or_eq(eval_wide(dq[dq.size() - 2], x),
+                           eval_wide(dq.back(), x))) {
+      dq.pop_back();
+    }
+    return static_cast<T>(eval_wide(dq.back(), x));
+  }
+
+private:
+  static Wide eval_wide(const Line &l, T x) {
+    return static_cast<Wide>(l.a) * static_cast<Wide>(x) +
+           static_cast<Wide>(l.b);
+  }
+
+  static bool is_better_intercept(T b_new, T b_old) {
+    if constexpr (isMin) {
+      return b_new < b_old;
+    } else {
+      return b_new > b_old;
+    }
+  }
+
+  static bool is_better_or_eq(Wide v1, Wide v2) {
+    if constexpr (isMin) {
+      return v1 <= v2;
+    } else {
+      return v1 >= v2;
+    }
+  }
+
+  // 正規順序の連続3直線 l1, l2, l3 において l2 が不要か判定
+  // isMin == true (a1 > a2 > a3) でも isMin == false (a1 < a2 < a3) でも
+  // (a1 - a2) * (a2 - a3) > 0 が成立するため、共通の不等式で交点 x12 >= x23 を判定できる
+  static bool is_bad(const Line &l1, const Line &l2, const Line &l3) {
+    Wide lhs = (static_cast<Wide>(l2.b) - static_cast<Wide>(l1.b)) *
+               (static_cast<Wide>(l2.a) - static_cast<Wide>(l3.a));
+    Wide rhs = (static_cast<Wide>(l3.b) - static_cast<Wide>(l2.b)) *
+               (static_cast<Wide>(l1.a) - static_cast<Wide>(l2.a));
+    return lhs >= rhs;
+  }
+};
+
+// ============================================================================
+// 動的 Convex Hull Trick (DynamicCHT / LineContainer 方式)
+// ============================================================================
+// 追加する直線の傾き・クエリ x がともに任意順であっても動作する。
+// multiset 上で上側包絡線（isMin == true 時は符号反転）を動的に管理する。
+//
+// テンプレート引数:
+//   T     : 座標・傾き・切片の型 (デフォルト: long long)
+//   isMin : true で最小値クエリ、false で最大値クエリ
+//
+// add(a, b) : 直線 y = ax + b を追加 O(log N)
+// query(x)  : 任意の x に対する最適値を取得 O(log N)
+template <typename T = long long, bool isMin = true> struct DynamicCHT {
+  using ValT = conditional_t<is_integral_v<T>, __int128_t, long double>;
+
+  static constexpr ValT inf_p() {
+    if constexpr (is_integral_v<T>) {
+      return static_cast<ValT>(1) << 120;
+    } else {
+      return numeric_limits<long double>::infinity();
+    }
+  }
+  static constexpr ValT INF_P = inf_p();
+
+  struct Line {
+    ValT a;
+    mutable ValT b, p;
+    bool operator<(const Line &o) const { return a < o.a; }
+    bool operator<(ValT x) const { return p < x; }
+  };
+
+  multiset<Line, less<>> lines;
+
+  int size() const { return (int)lines.size(); }
+  bool empty() const { return lines.empty(); }
+  void clear() { lines.clear(); }
+
+  // 直線 y = ax + b を追加 (O(log N))
+  void add(T a, T b) {
+    ValT ka = static_cast<ValT>(a);
+    ValT kb = static_cast<ValT>(b);
+    if constexpr (isMin) {
+      ka = -ka;
+      kb = -kb;
+    }
+    auto z = lines.insert({ka, kb, 0});
+    auto y = z++;
+    auto x = y;
+    while (isect(y, z)) {
+      z = lines.erase(z);
+    }
+    if (x != lines.begin() && isect(--x, y)) {
+      isect(x, y = lines.erase(y));
+    }
+    while ((y = x) != lines.begin() && (--x)->p >= y->p) {
+      isect(x, lines.erase(y));
+    }
+    if (lines.size() >= 2 && lines.begin()->p == -INF_P) {
+      lines.erase(lines.begin());
+    }
+  }
+
+  // 任意の x に対する最適値を取得 (O(log N))
+  T query(T x) const {
+    assert(!lines.empty());
+    auto l = *lines.lower_bound(static_cast<ValT>(x));
+    ValT res = l.a * static_cast<ValT>(x) + l.b;
+    return static_cast<T>(isMin ? -res : res);
+  }
+
+private:
+  // 負数でも正しく切り捨てる整数除算 floor(num / den)
+  static ValT div_floor(ValT num, ValT den) {
+    assert(den != 0);
+    if constexpr (is_integral_v<T>) {
+      return num / den - (((num < 0) != (den < 0)) && (num % den != 0));
+    } else {
+      return num / den;
+    }
+  }
+
+  bool isect(typename multiset<Line, less<>>::iterator x,
+             typename multiset<Line, less<>>::iterator y) {
+    if (y == lines.end()) {
+      x->p = INF_P;
+      return false;
+    }
+    if (x->a == y->a) {
+      x->p = (x->b > y->b) ? INF_P : -INF_P;
+    } else {
+      x->p = div_floor(y->b - x->b, x->a - y->a);
+    }
+    return x->p >= y->p;
+  }
+};
+```
+
+</details>
+
+---
+
+#### DynamicSegTree2D (動的2次元セグ木)
+巨大な 2 次元座標範囲 `[XL, XR) × [YL, YR)`（例: $10^9 \times 10^9$ や負座標）に対して、必要なノードのみを動的生成しながら 1 点更新 (`set` / `apply`) と矩形領域クエリ (`prod`) を処理する可換モノイド対応 2D セグメント木です。
+- **ファイル**: `mylib/DynamicSegTree2D.hpp`
+- **計算量**: `set`, `apply`, `get`, `prod`: $O(\log X \log Y)$ / `all_prod`: $O(1)$
+
+```cpp
+#include "mylib/DynamicSegTree2D.hpp"
+
+long long op(long long a, long long b) { return min(a, b); }
+long long e() { return (long long)4e18; }
+
+DynamicSegTree2D<long long, op, e> seg(1000000000LL, 1000000000LL);
+seg.set(123456, 789012, 42);
+seg.apply(500000, 500000, 10);
+long long ans = seg.prod(0, 0, 1000000, 1000000);
+```
+
+<details>
+<summary><b>ソースコードを展開 (DynamicSegTree2D.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <cstdint>
+#include <vector>
+
+using namespace std;
+
+// 動的 2 次元セグメント木 (2D Dynamic Segment Tree / Sparse 2D Segment Tree)
+// 座標範囲 [XL, XR) × [YL, YR) (例: 10^9 × 10^9 や負座標) に対して、
+// オンデマンドにノードを生成しながら点更新・矩形領域クエリを O(log X * log Y) で処理する。
+// 注意: 演算 op は可換 (op(a, b) == op(b, a)) である必要があります。
+//
+// S: 要素の型
+// op: 2つの S を結合する可換演算
+// e: 単位元を返す関数
+template <class S, S (*op)(S, S), S (*e)()> struct DynamicSegTree2D {
+  using Index = long long;
+
+  struct YNode {
+    S val;
+    int left, right;
+    YNode(S v) : val(v), left(-1), right(-1) {}
+  };
+
+  struct XNode {
+    int left, right;
+    int y_root;
+    XNode() : left(-1), right(-1), y_root(-1) {}
+  };
+
+  Index XL, XR, YL, YR;
+  vector<XNode> x_pool;
+  vector<YNode> y_pool;
+  int x_root;
+
+  DynamicSegTree2D(Index max_x = (1LL << 30), Index max_y = (1LL << 30))
+      : DynamicSegTree2D(0, max_x, 0, max_y) {}
+
+  DynamicSegTree2D(Index xl, Index xr, Index yl, Index yr)
+      : XL(xl), XR(xr), YL(yl), YR(yr), x_root(-1) {
+    assert(xl <= xr && yl <= yr);
+    clear();
+  }
+
+  void clear() {
+    x_pool.clear();
+    y_pool.clear();
+    if (XL < XR && YL < YR) {
+      x_root = new_x_node();
+    } else {
+      x_root = -1;
+    }
+  }
+
+  void reserve(size_t x_cap, size_t y_cap) {
+    x_pool.reserve(x_cap);
+    y_pool.reserve(y_cap);
+  }
+
+  // (x, y) の値を val に置き換える (任意の可換モノイド対応, O(log X * log Y))
+  void set(Index x, Index y, S val) {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    set_x(x_root, XL, XR, x, y, val);
+  }
+
+  // (x, y) の値に val を作用: A[x][y] = op(A[x][y], val) (O(log X * log Y))
+  void apply(Index x, Index y, S val) {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    apply_x(x_root, XL, XR, x, y, val);
+  }
+
+  // (x, y) の値を取得 (O(log X * log Y))
+  S get(Index x, Index y) const {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    int xu = x_root;
+    Index l = XL, r = XR;
+    while (xu != -1 && !is_unit(l, r)) {
+      Index m = midpoint(l, r);
+      if (x < m) {
+        xu = x_pool[xu].left;
+        r = m;
+      } else {
+        xu = x_pool[xu].right;
+        l = m;
+      }
+    }
+    if (xu == -1)
+      return e();
+    return get_y(x_pool[xu].y_root, y);
+  }
+
+  // 矩形区間 [x1, x2) × [y1, y2) の総積を取得 (O(log X * log Y))
+  S prod(Index x1, Index y1, Index x2, Index y2) const {
+    if (x1 >= x2 || y1 >= y2)
+      return e();
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    return prod_x(x_root, XL, XR, x1, x2, y1, y2);
+  }
+
+  // 全矩形領域 [XL, XR) × [YL, YR) の総積を取得 (O(1))
+  S all_prod() const {
+    if (x_root == -1 || x_pool[x_root].y_root == -1)
+      return e();
+    return y_pool[x_pool[x_root].y_root].val;
+  }
+
+  int x_node_count() const { return (int)x_pool.size(); }
+  int y_node_count() const { return (int)y_pool.size(); }
+  int size() const { return x_node_count() + y_node_count(); }
+
+private:
+  static inline bool is_unit(Index l, Index r) {
+    return static_cast<uint64_t>(r) - static_cast<uint64_t>(l) == 1ULL;
+  }
+
+  static inline Index midpoint(Index l, Index r) {
+    uint64_t diff = static_cast<uint64_t>(r) - static_cast<uint64_t>(l);
+    return static_cast<Index>(static_cast<uint64_t>(l) + (diff >> 1));
+  }
+
+  int new_x_node() {
+    x_pool.emplace_back();
+    return (int)x_pool.size() - 1;
+  }
+
+  int new_y_node() {
+    y_pool.emplace_back(e());
+    return (int)y_pool.size() - 1;
+  }
+
+  S get_y(int yu, Index y) const {
+    Index l = YL, r = YR;
+    while (yu != -1 && !is_unit(l, r)) {
+      Index m = midpoint(l, r);
+      if (y < m) {
+        yu = y_pool[yu].left;
+        r = m;
+      } else {
+        yu = y_pool[yu].right;
+        l = m;
+      }
+    }
+    return (yu == -1 ? e() : y_pool[yu].val);
+  }
+
+  void update_y(int yu) {
+    S lv = (y_pool[yu].left == -1 ? e() : y_pool[y_pool[yu].left].val);
+    S rv = (y_pool[yu].right == -1 ? e() : y_pool[y_pool[yu].right].val);
+    y_pool[yu].val = op(lv, rv);
+  }
+
+  int set_y(int yu, Index l, Index r, Index y, S val) {
+    if (yu == -1)
+      yu = new_y_node();
+    if (is_unit(l, r)) {
+      y_pool[yu].val = val;
+      return yu;
+    }
+    Index m = midpoint(l, r);
+    if (y < m) {
+      int nxt = set_y(y_pool[yu].left, l, m, y, val);
+      y_pool[yu].left = nxt;
+    } else {
+      int nxt = set_y(y_pool[yu].right, m, r, y, val);
+      y_pool[yu].right = nxt;
+    }
+    update_y(yu);
+    return yu;
+  }
+
+  int apply_y(int yu, Index l, Index r, Index y, S val) {
+    if (yu == -1)
+      yu = new_y_node();
+    if (is_unit(l, r)) {
+      y_pool[yu].val = op(y_pool[yu].val, val);
+      return yu;
+    }
+    Index m = midpoint(l, r);
+    if (y < m) {
+      int nxt = apply_y(y_pool[yu].left, l, m, y, val);
+      y_pool[yu].left = nxt;
+    } else {
+      int nxt = apply_y(y_pool[yu].right, m, r, y, val);
+      y_pool[yu].right = nxt;
+    }
+    update_y(yu);
+    return yu;
+  }
+
+  S prod_y(int yu, Index l, Index r, Index qy1, Index qy2) const {
+    if (yu == -1 || qy2 <= l || r <= qy1)
+      return e();
+    if (qy1 <= l && r <= qy2)
+      return y_pool[yu].val;
+    Index m = midpoint(l, r);
+    return op(prod_y(y_pool[yu].left, l, m, qy1, qy2),
+              prod_y(y_pool[yu].right, m, r, qy1, qy2));
+  }
+
+  void set_x(int xu, Index l, Index r, Index x, Index y, S val) {
+    if (is_unit(l, r)) {
+      int ny = set_y(x_pool[xu].y_root, YL, YR, y, val);
+      x_pool[xu].y_root = ny;
+      return;
+    }
+    Index m = midpoint(l, r);
+    if (x < m) {
+      if (x_pool[xu].left == -1) {
+        int nxt = new_x_node();
+        x_pool[xu].left = nxt;
+      }
+      set_x(x_pool[xu].left, l, m, x, y, val);
+    } else {
+      if (x_pool[xu].right == -1) {
+        int nxt = new_x_node();
+        x_pool[xu].right = nxt;
+      }
+      set_x(x_pool[xu].right, m, r, x, y, val);
+    }
+    int lx = x_pool[xu].left, rx = x_pool[xu].right;
+    S lv = (lx == -1 ? e() : get_y(x_pool[lx].y_root, y));
+    S rv = (rx == -1 ? e() : get_y(x_pool[rx].y_root, y));
+    int ny = set_y(x_pool[xu].y_root, YL, YR, y, op(lv, rv));
+    x_pool[xu].y_root = ny;
+  }
+
+  void apply_x(int xu, Index l, Index r, Index x, Index y, S val) {
+    int ny = apply_y(x_pool[xu].y_root, YL, YR, y, val);
+    x_pool[xu].y_root = ny;
+    if (is_unit(l, r))
+      return;
+    Index m = midpoint(l, r);
+    if (x < m) {
+      if (x_pool[xu].left == -1) {
+        int nxt = new_x_node();
+        x_pool[xu].left = nxt;
+      }
+      apply_x(x_pool[xu].left, l, m, x, y, val);
+    } else {
+      if (x_pool[xu].right == -1) {
+        int nxt = new_x_node();
+        x_pool[xu].right = nxt;
+      }
+      apply_x(x_pool[xu].right, m, r, x, y, val);
+    }
+  }
+
+  S prod_x(int xu, Index l, Index r, Index qx1, Index qx2, Index qy1,
+           Index qy2) const {
+    if (xu == -1 || qx2 <= l || r <= qx1)
+      return e();
+    if (qx1 <= l && r <= qx2)
+      return prod_y(x_pool[xu].y_root, YL, YR, qy1, qy2);
+    Index m = midpoint(l, r);
+    return op(prod_x(x_pool[xu].left, l, m, qx1, qx2, qy1, qy2),
+              prod_x(x_pool[xu].right, m, r, qx1, qx2, qy1, qy2));
+  }
+};
+```
+
+</details>
+
+---
+
+#### LazyDynamicSegTree (遅延評価動的セグ木)
+巨大な 1 次元座標範囲 `[L, R)`（$10^9$ や負座標）に対して、区間作用 (`apply(l, r, f)`)・区間取得 (`prod(l, r)`)・二分探索 (`max_right` / `min_left`) をオンデマンドに処理します。
+`mapping(f, s, len)` に区間長 `len` が渡されるほか、省略可能な `init_node(l, r)` で未生成ノードの初期値（Range Add + Range Min の 0 初期化など）を指定できます。
+- **ファイル**: `mylib/LazyDynamicSegTree.hpp`
+- **計算量**: `set`, `get`, `apply`, `prod`, `max_right`, `min_left`: $O(\log(R - L))$ / `all_prod`: $O(1)$
+
+```cpp
+#include "mylib/LazyDynamicSegTree.hpp"
+
+// Range Add + Range Sum の例
+long long op(long long a, long long b) { return a + b; }
+long long e() { return 0; }
+long long mapping(long long f, long long s, long long len) { return s + f * len; }
+long long composition(long long f, long long g) { return f + g; }
+long long id() { return 0; }
+
+LazyDynamicSegTree<long long, op, e, long long, mapping, composition, id> seg(0, 1000000000LL);
+seg.apply(10, 100000000, 5);
+long long s = seg.prod(0, 500);
+```
+
+<details>
+<summary><b>ソースコードを展開 (LazyDynamicSegTree.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <cstdint>
+#include <vector>
+
+using namespace std;
+
+// 遅延評価動的セグメント木 (Lazy Dynamic Segment Tree)
+// 座標が 0 <= p < 10^9 や負値を含む巨大な範囲で、
+// オンデマンドにノードを生成しながら区間作用 (Range Update) と区間取得 (Range Query)、
+// およびセグ木上の二分探索 (max_right / min_left) を O(log(MAX_COORD)) で処理する。
+//
+// テンプレート引数:
+//   S          : 要素の型
+//   op         : S の結合演算
+//   e          : S の単位元
+//   F          : 作用素の型
+//   mapping    : mapping(F f, S s, long long len) -> 区間長 len のノード値 s への作用
+//   composition: composition(F f, F g) -> 先に g を適用し、その後に f を適用する合成作用素
+//   id         : F の恒等写像
+//   init_node  : (省略可) 未生成ノード [l, r) の初期値を返す関数 (Range Add + Range Min 等で 0 初期化したい場合に指定)
+template <class S, S (*op)(S, S), S (*e)(), class F,
+          S (*mapping)(F, S, long long), F (*composition)(F, F), F (*id)(),
+          S (*init_node)(long long, long long) = nullptr>
+struct LazyDynamicSegTree {
+  using Index = long long;
+
+  struct Node {
+    S val;
+    F lazy;
+    int left, right;
+    bool has_lazy;
+    Node(S v, F lz)
+        : val(v), lazy(lz), left(-1), right(-1), has_lazy(false) {}
+  };
+
+  Index L, R;
+  vector<Node> pool;
+  int root;
+
+  LazyDynamicSegTree(Index max_range = (1LL << 30))
+      : LazyDynamicSegTree(0, max_range) {}
+
+  LazyDynamicSegTree(Index l, Index r) : L(l), R(r), root(-1) {
+    assert(l <= r);
+    clear();
+  }
+
+  void clear() {
+    pool.clear();
+    if (L < R) {
+      root = new_node(L, R);
+    } else {
+      root = -1;
+    }
+  }
+
+  void reserve(size_t cap) { pool.reserve(cap); }
+
+  // p 番目の要素を x に更新 (O(log(MAX)))
+  void set(Index p, S x) {
+    assert(L <= p && p < R);
+    set(root, L, R, p, x);
+  }
+
+  // p 番目の要素を取得 (O(log(MAX)))
+  S get(Index p) {
+    assert(L <= p && p < R);
+    return get(root, L, R, p);
+  }
+
+  // p 番目の要素に作用素 f を適用 (O(log(MAX)))
+  void apply(Index p, F f) {
+    assert(L <= p && p < R);
+    apply(root, L, R, p, p + 1, f);
+  }
+
+  // 半開区間 [l, r) に作用素 f を適用 (O(log(MAX)))
+  void apply(Index l, Index r, F f) {
+    if (l >= r)
+      return;
+    assert(L <= l && r <= R);
+    apply(root, L, R, l, r, f);
+  }
+
+  // 半開区間 [l, r) の総積を取得 (O(log(MAX)))
+  S prod(Index l, Index r) {
+    if (l >= r)
+      return e();
+    assert(L <= l && r <= R);
+    return prod(root, L, R, l, r);
+  }
+
+  // 全区間 [L, R) の総積を取得 (O(1))
+  S all_prod() const { return root == -1 ? e() : pool[root].val; }
+
+  // 二分探索: f(prod(l, r)) = true となる最大の r を求める (O(log(MAX)))
+  template <class Pred> Index max_right(Index l, Pred f) {
+    assert(L <= l && l <= R);
+    assert(f(e()));
+    if (l == R)
+      return R;
+    S current = e();
+    return max_right(root, L, R, l, f, current);
+  }
+
+  // 二分探索: f(prod(l, r)) = true となる最小の l を求める (O(log(MAX)))
+  template <class Pred> Index min_left(Index r, Pred f) {
+    assert(L <= r && r <= R);
+    assert(f(e()));
+    if (r == L)
+      return L;
+    S current = e();
+    return min_left(root, L, R, r, f, current);
+  }
+
+  int size() const { return (int)pool.size(); }
+
+private:
+  static inline bool is_unit(Index l, Index r) {
+    return static_cast<uint64_t>(r) - static_cast<uint64_t>(l) == 1ULL;
+  }
+
+  static inline Index midpoint(Index l, Index r) {
+    uint64_t diff = static_cast<uint64_t>(r) - static_cast<uint64_t>(l);
+    return static_cast<Index>(static_cast<uint64_t>(l) + (diff >> 1));
+  }
+
+  static S default_val(Index l, Index r) {
+    if constexpr (init_node != nullptr) {
+      return init_node(l, r);
+    } else {
+      (void)l;
+      (void)r;
+      return e();
+    }
+  }
+
+  int new_node(Index l, Index r) {
+    pool.emplace_back(default_val(l, r), id());
+    return (int)pool.size() - 1;
+  }
+
+  void all_apply(int u, Index l, Index r, F f) {
+    pool[u].val = mapping(f, pool[u].val, r - l);
+    if (!is_unit(l, r)) {
+      if (pool[u].has_lazy) {
+        pool[u].lazy = composition(f, pool[u].lazy);
+      } else {
+        pool[u].lazy = f;
+        pool[u].has_lazy = true;
+      }
+    }
+  }
+
+  void push(int u, Index l, Index r) {
+    if (is_unit(l, r))
+      return;
+    Index m = midpoint(l, r);
+    if (pool[u].left == -1) {
+      int nxt = new_node(l, m);
+      pool[u].left = nxt;
+    }
+    if (pool[u].right == -1) {
+      int nxt = new_node(m, r);
+      pool[u].right = nxt;
+    }
+    if (pool[u].has_lazy) {
+      all_apply(pool[u].left, l, m, pool[u].lazy);
+      all_apply(pool[u].right, m, r, pool[u].lazy);
+      pool[u].lazy = id();
+      pool[u].has_lazy = false;
+    }
+  }
+
+  void update(int u, Index l, Index m, Index r) {
+    S lv = (pool[u].left == -1 ? default_val(l, m) : pool[pool[u].left].val);
+    S rv = (pool[u].right == -1 ? default_val(m, r) : pool[pool[u].right].val);
+    pool[u].val = op(lv, rv);
+  }
+
+  void set(int u, Index l, Index r, Index p, S x) {
+    if (is_unit(l, r)) {
+      pool[u].val = x;
+      return;
+    }
+    push(u, l, r);
+    Index m = midpoint(l, r);
+    if (p < m) {
+      set(pool[u].left, l, m, p, x);
+    } else {
+      set(pool[u].right, m, r, p, x);
+    }
+    update(u, l, m, r);
+  }
+
+  S get(int u, Index l, Index r, Index p) {
+    if (u == -1)
+      return default_val(p, p + 1);
+    if (is_unit(l, r))
+      return pool[u].val;
+    if (pool[u].has_lazy)
+      push(u, l, r);
+    Index m = midpoint(l, r);
+    if (p < m)
+      return get(pool[u].left, l, m, p);
+    else
+      return get(pool[u].right, m, r, p);
+  }
+
+  void apply(int u, Index l, Index r, Index ql, Index qr, F f) {
+    if (qr <= l || r <= ql)
+      return;
+    if (ql <= l && r <= qr) {
+      all_apply(u, l, r, f);
+      return;
+    }
+    push(u, l, r);
+    Index m = midpoint(l, r);
+    apply(pool[u].left, l, m, ql, qr, f);
+    apply(pool[u].right, m, r, ql, qr, f);
+    update(u, l, m, r);
+  }
+
+  S prod(int u, Index l, Index r, Index ql, Index qr) {
+    if (qr <= l || r <= ql)
+      return e();
+    if (u == -1) {
+      return default_val(max(l, ql), min(r, qr));
+    }
+    if (ql <= l && r <= qr)
+      return pool[u].val;
+    if (pool[u].has_lazy)
+      push(u, l, r);
+    Index m = midpoint(l, r);
+    return op(prod(pool[u].left, l, m, ql, qr),
+              prod(pool[u].right, m, r, ql, qr));
+  }
+
+  template <class Pred>
+  Index max_right(int u, Index l, Index r, Index ql, Pred f, S &current) {
+    if (r <= ql)
+      return r;
+    if (u == -1) {
+      if constexpr (init_node == nullptr) {
+        return r;
+      } else {
+        if (ql <= l) {
+          S nxt = op(current, init_node(l, r));
+          if (f(nxt)) {
+            current = nxt;
+            return r;
+          }
+          if (is_unit(l, r))
+            return l;
+        }
+        Index m = midpoint(l, r);
+        Index res = max_right(-1, l, m, ql, f, current);
+        if (res < m)
+          return res;
+        return max_right(-1, m, r, ql, f, current);
+      }
+    }
+    if (ql <= l) {
+      S nxt = op(current, pool[u].val);
+      if (f(nxt)) {
+        current = nxt;
+        return r;
+      }
+      if (is_unit(l, r))
+        return l;
+    }
+    if (pool[u].has_lazy)
+      push(u, l, r);
+    Index m = midpoint(l, r);
+    Index res = max_right(pool[u].left, l, m, ql, f, current);
+    if (res < m)
+      return res;
+    return max_right(pool[u].right, m, r, ql, f, current);
+  }
+
+  template <class Pred>
+  Index min_left(int u, Index l, Index r, Index qr, Pred f, S &current) {
+    if (qr <= l)
+      return l;
+    if (u == -1) {
+      if constexpr (init_node == nullptr) {
+        return l;
+      } else {
+        if (r <= qr) {
+          S nxt = op(init_node(l, r), current);
+          if (f(nxt)) {
+            current = nxt;
+            return l;
+          }
+          if (is_unit(l, r))
+            return r;
+        }
+        Index m = midpoint(l, r);
+        Index res = min_left(-1, m, r, qr, f, current);
+        if (res > m)
+          return res;
+        return min_left(-1, l, m, qr, f, current);
+      }
+    }
+    if (r <= qr) {
+      S nxt = op(pool[u].val, current);
+      if (f(nxt)) {
+        current = nxt;
+        return l;
+      }
+      if (is_unit(l, r))
+        return r;
+    }
+    if (pool[u].has_lazy)
+      push(u, l, r);
+    Index m = midpoint(l, r);
+    Index res = min_left(pool[u].right, m, r, qr, f, current);
+    if (res > m)
+      return res;
+    return min_left(pool[u].left, l, m, qr, f, current);
+  }
+};
+```
+
+</details>
+
+---
+
+#### LazyDynamicSegTree2D / LazyDynamicAddSum2D (遅延評価動的2次元セグ木)
+用途に応じた 2 種類の動的 2 次元遅延データ構造を提供します。
+- **ファイル**: `mylib/LazyDynamicSegTree2D.hpp`
+- **含まれる構造体**:
+  - **`LazyDynamicSegTree2D`**（動的四分木ベース）: Range Assign / Range Affine / Range Add + Min など任意の遅延作用素に対応。`mapping(f, s, h, w)` と省略可能な `init_node(xl, xr, yl, yr)` を持ちます。
+  - **`LazyDynamicAddSum2D<T>`**（タグ永続型 2D セグ木のセグ木）: 矩形加算 + 矩形和に特化し、$10^9 \times 10^9$ の巨大座標や細長い矩形に対しても確実に 1 クエリ $O(\log X \log Y)$ で処理します。
+
+```cpp
+#include "mylib/LazyDynamicSegTree2D.hpp"
+
+// 1. 矩形加算 + 矩形和 (10^9 × 10^9 でも常に高速)
+LazyDynamicAddSum2D<long long> seg(1000000000LL, 1000000000LL);
+seg.add(10, 20, 1000000, 2000000, 3);
+long long total = seg.sum(0, 0, 500000, 500000);
+```
+
+<details>
+<summary><b>ソースコードを展開 (LazyDynamicSegTree2D.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <cstdint>
+#include <vector>
+
+using namespace std;
+
+// 1. 遅延評価動的 2 次元セグメント木 (動的四分木ベース / Lazy Dynamic Quadtree)
+// 矩形区間 [x1, x2) × [y1, y2) に対する任意の遅延作用 (Range Assign, Range Affine,
+// Range Add + Min/Max 等) と矩形集約クエリに対応します。
+// ※ 矩形加算 + 矩形和だけを高速に処理したい場合は下の LazyDynamicAddSum2D を推奨します。
+//
+// mapping(F f, S s, long long h, long long w): 高さ h × 幅 w の矩形領域 s への作用
+// init_node(xl, xr, yl, yr): (省略可) 未生成ノードの初期値
+template <class S, S (*op)(S, S), S (*e)(), class F,
+          S (*mapping)(F, S, long long, long long), F (*composition)(F, F),
+          F (*id)(),
+          S (*init_node)(long long, long long, long long, long long) = nullptr>
+struct LazyDynamicSegTree2D {
+  using Index = long long;
+
+  struct Node {
+    S val;
+    F lazy;
+    int ch[4];
+    bool has_lazy;
+    Node(S v, F lz)
+        : val(v), lazy(lz), ch{-1, -1, -1, -1}, has_lazy(false) {}
+  };
+
+  Index XL, XR, YL, YR;
+  vector<Node> pool;
+  int root;
+
+  LazyDynamicSegTree2D(Index max_x = (1LL << 15), Index max_y = (1LL << 15))
+      : LazyDynamicSegTree2D(0, max_x, 0, max_y) {}
+
+  LazyDynamicSegTree2D(Index xl, Index xr, Index yl, Index yr)
+      : XL(xl), XR(xr), YL(yl), YR(yr), root(-1) {
+    assert(xl <= xr && yl <= yr);
+    clear();
+  }
+
+  void clear() {
+    pool.clear();
+    if (XL < XR && YL < YR) {
+      root = new_node(XL, XR, YL, YR);
+    } else {
+      root = -1;
+    }
+  }
+
+  void reserve(size_t cap) { pool.reserve(cap); }
+
+  // (x, y) を val に更新
+  void set(Index x, Index y, S val) {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    set(root, XL, XR, YL, YR, x, y, val);
+  }
+
+  // (x, y) の値を取得
+  S get(Index x, Index y) {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    return get(root, XL, XR, YL, YR, x, y);
+  }
+
+  // 矩形区間 [x1, x2) × [y1, y2) に作用素 f を適用
+  void apply(Index x1, Index y1, Index x2, Index y2, F f) {
+    if (x1 >= x2 || y1 >= y2)
+      return;
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    apply(root, XL, XR, YL, YR, x1, y1, x2, y2, f);
+  }
+
+  // 矩形区間 [x1, x2) × [y1, y2) の総積を取得
+  S prod(Index x1, Index y1, Index x2, Index y2) {
+    if (x1 >= x2 || y1 >= y2)
+      return e();
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    return prod(root, XL, XR, YL, YR, x1, y1, x2, y2);
+  }
+
+  // 全矩形領域の総積を取得 (O(1))
+  S all_prod() const { return root == -1 ? e() : pool[root].val; }
+
+  int size() const { return (int)pool.size(); }
+
+private:
+  static inline bool is_unit(Index l, Index r) {
+    return static_cast<uint64_t>(r) - static_cast<uint64_t>(l) == 1ULL;
+  }
+
+  static inline Index midpoint(Index l, Index r) {
+    uint64_t diff = static_cast<uint64_t>(r) - static_cast<uint64_t>(l);
+    return static_cast<Index>(static_cast<uint64_t>(l) + (diff >> 1));
+  }
+
+  static S default_val(Index xl, Index xr, Index yl, Index yr) {
+    if constexpr (init_node != nullptr) {
+      return init_node(xl, xr, yl, yr);
+    } else {
+      (void)xl;
+      (void)xr;
+      (void)yl;
+      (void)yr;
+      return e();
+    }
+  }
+
+  int new_node(Index xl, Index xr, Index yl, Index yr) {
+    pool.emplace_back(default_val(xl, xr, yl, yr), id());
+    return (int)pool.size() - 1;
+  }
+
+  static void child_bounds(Index xl, Index xr, Index yl, Index yr, Index xs[2],
+                           int &nx, Index ys[2], int &ny) {
+    bool ux = is_unit(xl, xr), uy = is_unit(yl, yr);
+    xs[0] = xl;
+    xs[1] = ux ? xr : midpoint(xl, xr);
+    nx = ux ? 1 : 2;
+    ys[0] = yl;
+    ys[1] = uy ? yr : midpoint(yl, yr);
+    ny = uy ? 1 : 2;
+  }
+
+  void all_apply(int u, Index xl, Index xr, Index yl, Index yr, F f) {
+    pool[u].val = mapping(f, pool[u].val, xr - xl, yr - yl);
+    if (!(is_unit(xl, xr) && is_unit(yl, yr))) {
+      if (pool[u].has_lazy) {
+        pool[u].lazy = composition(f, pool[u].lazy);
+      } else {
+        pool[u].lazy = f;
+        pool[u].has_lazy = true;
+      }
+    }
+  }
+
+  void push(int u, Index xl, Index xr, Index yl, Index yr) {
+    if (is_unit(xl, xr) && is_unit(yl, yr))
+      return;
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    for (int ix = 0; ix < nx; ++ix) {
+      Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      for (int iy = 0; iy < ny; ++iy) {
+        Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+        int cid = ix * 2 + iy;
+        if (pool[u].ch[cid] == -1) {
+          int nxt = new_node(cxl, cxr, cyl, cyr);
+          pool[u].ch[cid] = nxt;
+        }
+        if (pool[u].has_lazy) {
+          all_apply(pool[u].ch[cid], cxl, cxr, cyl, cyr, pool[u].lazy);
+        }
+      }
+    }
+    pool[u].lazy = id();
+    pool[u].has_lazy = false;
+  }
+
+  void update(int u, Index xl, Index xr, Index yl, Index yr) {
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    S res = e();
+    bool first = true;
+    for (int ix = 0; ix < nx; ++ix) {
+      Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      for (int iy = 0; iy < ny; ++iy) {
+        Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+        int cid = ix * 2 + iy;
+        int cu = pool[u].ch[cid];
+        S cv = (cu == -1 ? default_val(cxl, cxr, cyl, cyr) : pool[cu].val);
+        if (first) {
+          res = cv;
+          first = false;
+        } else {
+          res = op(res, cv);
+        }
+      }
+    }
+    pool[u].val = res;
+  }
+
+  void set(int u, Index xl, Index xr, Index yl, Index yr, Index x, Index y,
+           S val) {
+    if (is_unit(xl, xr) && is_unit(yl, yr)) {
+      pool[u].val = val;
+      return;
+    }
+    push(u, xl, xr, yl, yr);
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    int ix = (nx == 2 && x >= xs[1]) ? 1 : 0;
+    int iy = (ny == 2 && y >= ys[1]) ? 1 : 0;
+    Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+    Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+    set(pool[u].ch[ix * 2 + iy], cxl, cxr, cyl, cyr, x, y, val);
+    update(u, xl, xr, yl, yr);
+  }
+
+  S get(int u, Index xl, Index xr, Index yl, Index yr, Index x, Index y) {
+    if (u == -1)
+      return default_val(x, x + 1, y, y + 1);
+    if (is_unit(xl, xr) && is_unit(yl, yr))
+      return pool[u].val;
+    if (pool[u].has_lazy)
+      push(u, xl, xr, yl, yr);
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    int ix = (nx == 2 && x >= xs[1]) ? 1 : 0;
+    int iy = (ny == 2 && y >= ys[1]) ? 1 : 0;
+    Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+    Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+    return get(pool[u].ch[ix * 2 + iy], cxl, cxr, cyl, cyr, x, y);
+  }
+
+  void apply(int u, Index xl, Index xr, Index yl, Index yr, Index qx1,
+             Index qy1, Index qx2, Index qy2, F f) {
+    if (qx2 <= xl || xr <= qx1 || qy2 <= yl || yr <= qy1)
+      return;
+    if (qx1 <= xl && xr <= qx2 && qy1 <= yl && yr <= qy2) {
+      all_apply(u, xl, xr, yl, yr, f);
+      return;
+    }
+    push(u, xl, xr, yl, yr);
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    for (int ix = 0; ix < nx; ++ix) {
+      Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      for (int iy = 0; iy < ny; ++iy) {
+        Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+        apply(pool[u].ch[ix * 2 + iy], cxl, cxr, cyl, cyr, qx1, qy1, qx2, qy2,
+              f);
+      }
+    }
+    update(u, xl, xr, yl, yr);
+  }
+
+  S prod(int u, Index xl, Index xr, Index yl, Index yr, Index qx1, Index qy1,
+         Index qx2, Index qy2) {
+    if (qx2 <= xl || xr <= qx1 || qy2 <= yl || yr <= qy1)
+      return e();
+    if (u == -1) {
+      return default_val(max(xl, qx1), min(xr, qx2), max(yl, qy1),
+                         min(yr, qy2));
+    }
+    if (qx1 <= xl && xr <= qx2 && qy1 <= yl && yr <= qy2)
+      return pool[u].val;
+    if (pool[u].has_lazy)
+      push(u, xl, xr, yl, yr);
+
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    S res = e();
+    bool first = true;
+    for (int ix = 0; ix < nx; ++ix) {
+      Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      for (int iy = 0; iy < ny; ++iy) {
+        Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+        S cv = prod(pool[u].ch[ix * 2 + iy], cxl, cxr, cyl, cyr, qx1, qy1,
+                    qx2, qy2);
+        if (first) {
+          res = cv;
+          first = false;
+        } else {
+          res = op(res, cv);
+        }
+      }
+    }
+    return res;
+  }
+};
+
+// 2. 矩形加算・矩形和特化 タグ永続型動的 2 次元セグメント木 (LazyDynamicAddSum2D)
+// 10^9 × 10^9 以上の巨大座標や細長い矩形に対しても、1 クエリあたり必ず O(log X * log Y) で
+// 矩形加算 (add) と矩形総和 (sum) を処理できる (push 不要のため高速かつ省メモリ)。
+template <typename T = long long> struct LazyDynamicAddSum2D {
+  using Index = long long;
+
+  struct YNode {
+    T add_tag;
+    T sub_sum;
+    int left, right;
+    YNode() : add_tag(0), sub_sum(0), left(-1), right(-1) {}
+  };
+
+  struct XNode {
+    int left, right;
+    int y_tag_root;
+    int y_sub_root;
+    XNode() : left(-1), right(-1), y_tag_root(-1), y_sub_root(-1) {}
+  };
+
+  Index XL, XR, YL, YR;
+  vector<XNode> x_pool;
+  vector<YNode> y_pool;
+  int x_root;
+
+  LazyDynamicAddSum2D(Index max_x = (1LL << 30), Index max_y = (1LL << 30))
+      : LazyDynamicAddSum2D(0, max_x, 0, max_y) {}
+
+  LazyDynamicAddSum2D(Index xl, Index xr, Index yl, Index yr)
+      : XL(xl), XR(xr), YL(yl), YR(yr), x_root(-1) {
+    assert(xl <= xr && yl <= yr);
+    clear();
+  }
+
+  void clear() {
+    x_pool.clear();
+    y_pool.clear();
+    if (XL < XR && YL < YR) {
+      x_root = new_x_node();
+    } else {
+      x_root = -1;
+    }
+  }
+
+  void reserve(size_t x_cap, size_t y_cap) {
+    x_pool.reserve(x_cap);
+    y_pool.reserve(y_cap);
+  }
+
+  // 矩形区間 [x1, x2) × [y1, y2) の全要素に val を加算 (O(log X * log Y))
+  void add(Index x1, Index y1, Index x2, Index y2, T val) {
+    if (x1 >= x2 || y1 >= y2 || val == T(0))
+      return;
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    add_x(x_root, XL, XR, x1, x2, y1, y2, val);
+  }
+
+  // 矩形区間 [x1, x2) × [y1, y2) の総和を取得 (O(log X * log Y))
+  T sum(Index x1, Index y1, Index x2, Index y2) const {
+    if (x1 >= x2 || y1 >= y2)
+      return T(0);
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    return sum_x(x_root, XL, XR, x1, x2, y1, y2);
+  }
+
+  // 1 点 (x, y) の値を取得 (O(log X * log Y))
+  T get(Index x, Index y) const {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    return sum(x, y, x + 1, y + 1);
+  }
+
+  // 全矩形領域の総和を取得 (O(log Y))
+  T all_sum() const {
+    if (x_root == -1)
+      return T(0);
+    return sum_x(x_root, XL, XR, XL, XR, YL, YR);
+  }
+
+  int x_node_count() const { return (int)x_pool.size(); }
+  int y_node_count() const { return (int)y_pool.size(); }
+  int size() const { return x_node_count() + y_node_count(); }
+
+private:
+  static inline Index midpoint(Index l, Index r) {
+    uint64_t diff = static_cast<uint64_t>(r) - static_cast<uint64_t>(l);
+    return static_cast<Index>(static_cast<uint64_t>(l) + (diff >> 1));
+  }
+
+  int new_x_node() {
+    x_pool.emplace_back();
+    return (int)x_pool.size() - 1;
+  }
+
+  int new_y_node() {
+    y_pool.emplace_back();
+    return (int)y_pool.size() - 1;
+  }
+
+  int add_y(int yu, Index l, Index r, Index qy1, Index qy2, T val) {
+    if (qy2 <= l || r <= qy1)
+      return yu;
+    if (yu == -1)
+      yu = new_y_node();
+    if (qy1 <= l && r <= qy2) {
+      y_pool[yu].add_tag += val;
+      return yu;
+    }
+    Index ov = min(r, qy2) - max(l, qy1);
+    y_pool[yu].sub_sum += val * static_cast<T>(ov);
+    Index m = midpoint(l, r);
+    int nl = add_y(y_pool[yu].left, l, m, qy1, qy2, val);
+    y_pool[yu].left = nl;
+    int nr = add_y(y_pool[yu].right, m, r, qy1, qy2, val);
+    y_pool[yu].right = nr;
+    return yu;
+  }
+
+  T sum_y(int yu, Index l, Index r, Index qy1, Index qy2) const {
+    if (yu == -1 || qy2 <= l || r <= qy1)
+      return T(0);
+    Index ov = min(r, qy2) - max(l, qy1);
+    T res = y_pool[yu].add_tag * static_cast<T>(ov);
+    if (qy1 <= l && r <= qy2) {
+      return res + y_pool[yu].sub_sum;
+    }
+    Index m = midpoint(l, r);
+    res += sum_y(y_pool[yu].left, l, m, qy1, qy2);
+    res += sum_y(y_pool[yu].right, m, r, qy1, qy2);
+    return res;
+  }
+
+  void add_x(int xu, Index l, Index r, Index qx1, Index qx2, Index qy1,
+             Index qy2, T val) {
+    if (qx2 <= l || r <= qx1)
+      return;
+    if (qx1 <= l && r <= qx2) {
+      int nt = add_y(x_pool[xu].y_tag_root, YL, YR, qy1, qy2, val);
+      x_pool[xu].y_tag_root = nt;
+      return;
+    }
+    Index ov = min(r, qx2) - max(l, qx1);
+    int ns = add_y(x_pool[xu].y_sub_root, YL, YR, qy1, qy2,
+                   val * static_cast<T>(ov));
+    x_pool[xu].y_sub_root = ns;
+
+    Index m = midpoint(l, r);
+    if (qx1 < m) {
+      if (x_pool[xu].left == -1) {
+        int nxt = new_x_node();
+        x_pool[xu].left = nxt;
+      }
+      add_x(x_pool[xu].left, l, m, qx1, qx2, qy1, qy2, val);
+    }
+    if (m < qx2) {
+      if (x_pool[xu].right == -1) {
+        int nxt = new_x_node();
+        x_pool[xu].right = nxt;
+      }
+      add_x(x_pool[xu].right, m, r, qx1, qx2, qy1, qy2, val);
+    }
+  }
+
+  T sum_x(int xu, Index l, Index r, Index qx1, Index qx2, Index qy1,
+          Index qy2) const {
+    if (xu == -1 || qx2 <= l || r <= qx1)
+      return T(0);
+    Index ov = min(r, qx2) - max(l, qx1);
+    T res = static_cast<T>(ov) * sum_y(x_pool[xu].y_tag_root, YL, YR, qy1, qy2);
+    if (qx1 <= l && r <= qx2) {
+      return res + sum_y(x_pool[xu].y_sub_root, YL, YR, qy1, qy2);
+    }
+    Index m = midpoint(l, r);
+    res += sum_x(x_pool[xu].left, l, m, qx1, qx2, qy1, qy2);
+    res += sum_x(x_pool[xu].right, m, r, qx1, qx2, qy1, qy2);
+    return res;
+  }
+};
+```
+
+</details>
+
+---
+
+#### LazyPersistentSegTree (完全永続遅延セグ木)
+ACL の `lazy_segtree` と同一の型シグネチャで、過去バージョンの保持・分岐・`copy_range`（別バージョンの区間コピー）までサポートする完全永続遅延セグメント木です。
+Copy-on-Push 方式により更新 (`apply`, `set`, `copy_range`) は $O(\log N)$ の新ノード生成のみで過去の全バージョンを破壊せず、参照 (`get`, `prod`, `max_right`, `min_left`) は一切ノードを増やさず `const` で $O(\log N)$ 動作します。
+- **ファイル**: `mylib/LazyPersistentSegTree.hpp`
+- **計算量**: `build` $O(N)$ / `set`, `apply`, `copy_range`, `get`, `prod`, `max_right`, `min_left` $O(\log N)$ / `all_prod` $O(1)$
+
+```cpp
+#include "mylib/LazyPersistentSegTree.hpp"
+
+struct S { long long sum, len; };
+struct F { long long a, b; }; // x -> a*x + b
+
+S op(S x, S y) { return {x.sum + y.sum, x.len + y.len}; }
+S e() { return {0, 0}; }
+S mapping(F f, S s) { return {f.a * s.sum + f.b * s.len, s.len}; }
+F composition(F f, F g) { return {f.a * g.a, f.a * g.b + f.b}; }
+F id() { return {1, 0}; }
+
+LazyPersistentSegTree<S, op, e, F, mapping, composition, id> pst;
+int v0 = pst.build(init_vec);
+int v1 = pst.apply(v0, 2, 8, {2, 1});       // v0 は壊れない
+int v2 = pst.copy_range(v1, v0, 3, 6);        // v1 の [3, 6) を v0 の [3, 6) で置換
+long long ans0 = pst.prod(v0, 0, 10).sum;     // v0 参照
+long long ans2 = pst.prod(v2, 0, 10).sum;     // v2 参照
+```
+
+<details>
+<summary><b>ソースコードを展開 (LazyPersistentSegTree.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+using namespace std;
+
+// 完全永続遅延セグメント木 (Fully Persistent Lazy Segment Tree - ACL lazy_segtree 互換)
+// Copy-on-Push 方式により、任意の過去バージョンに対して区間作用・1点更新・区間コピーを行い
+// 新しい根ノードのインデックス (version) を O(log N) で返す。
+// get / prod / max_right / min_left の参照系クエリは一切ノードを生成しない (const, 空間 O(1))。
+//
+// テンプレート引数:
+//   S          : 要素の型
+//   op         : 2つの S を結合する演算
+//   e          : 単位元を返す関数
+//   F          : 作用素の型
+//   mapping    : mapping(F f, S s)
+//   composition: composition(F f, F g) (先に g を適用し、その後に f を適用)
+//   id         : 恒等写像を返す関数
+template <class S, S (*op)(S, S), S (*e)(), class F, S (*mapping)(F, S),
+          F (*composition)(F, F), F (*id)()>
+struct LazyPersistentSegTree {
+  struct Node {
+    S val;
+    F lazy;
+    int left, right;
+    bool has_lazy;
+    Node(S v, F lz, int l, int r, bool hl)
+        : val(v), lazy(lz), left(l), right(r), has_lazy(hl) {}
+  };
+
+  int n;
+  vector<Node> pool;
+
+  LazyPersistentSegTree() : n(0) {}
+  explicit LazyPersistentSegTree(int n) : n(n) { assert(n >= 0); }
+
+  void reserve(size_t cap) { pool.reserve(cap); }
+  void clear() {
+    n = 0;
+    pool.clear();
+  }
+
+  int size() const { return n; }
+  int node_count() const { return (int)pool.size(); }
+
+  // 初期配列 v から初期バージョン (根ノードID) を O(N) で構築
+  int build(const vector<S> &v) {
+    n = (int)v.size();
+    if (n == 0)
+      return -1;
+    return build_rec(0, n, v);
+  }
+
+  // 空 (すべて e()) の初期バージョン (根ノードID) を作成 (O(N))
+  int build_empty(int size) {
+    assert(size >= 0);
+    n = size;
+    if (n == 0)
+      return -1;
+    return build_empty_rec(0, n);
+  }
+
+  // version root をベースに A[p] = x とした新しい根IDを返す (O(log N))
+  int set(int root, int p, S x) {
+    assert(0 <= p && p < n);
+    assert(root != -1);
+    return set_rec(root, 0, n, p, x);
+  }
+
+  // version root をベースに A[p] = mapping(f, A[p]) とした新しい根IDを返す (O(log N))
+  int apply(int root, int p, F f) {
+    assert(0 <= p && p < n);
+    return apply(root, p, p + 1, f);
+  }
+
+  // version root をベースに区間 [l, r) に作用素 f を適用した新しい根IDを返す (O(log N))
+  int apply(int root, int l, int r, F f) {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return root;
+    assert(root != -1);
+    return apply_rec(root, 0, n, l, r, f);
+  }
+
+  // version dst_root の区間 [l, r) を src_root の同じ区間で上書きした新しい根IDを返す (O(log N))
+  int copy_range(int dst_root, int src_root, int l, int r) {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return dst_root;
+    assert(dst_root != -1 && src_root != -1);
+    return copy_rec(dst_root, src_root, 0, n, l, r);
+  }
+
+  // version root における A[p] を取得 (ノード生成なし, O(log N))
+  S get(int root, int p) const {
+    assert(0 <= p && p < n);
+    assert(root != -1);
+    int u = root;
+    int l = 0, r = n;
+    bool has_acc = false;
+    F acc = id();
+    while (r - l > 1) {
+      if (pool[u].has_lazy) {
+        acc = has_acc ? composition(acc, pool[u].lazy) : pool[u].lazy;
+        has_acc = true;
+      }
+      int m = l + (r - l) / 2;
+      if (p < m) {
+        u = pool[u].left;
+        r = m;
+      } else {
+        u = pool[u].right;
+        l = m;
+      }
+    }
+    return has_acc ? mapping(acc, pool[u].val) : pool[u].val;
+  }
+
+  // version root における半開区間 [l, r) の総積を取得 (ノード生成なし, O(log N))
+  S prod(int root, int l, int r) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (l == r)
+      return e();
+    assert(root != -1);
+    return prod_rec(root, 0, n, l, r, false, id());
+  }
+
+  // version root の全区間の総積を取得 (O(1))
+  S all_prod(int root) const {
+    if (n == 0 || root == -1)
+      return e();
+    return pool[root].val;
+  }
+
+  // version root 上での二分探索: f(prod(root, l, r)) = true となる最大の r (O(log N))
+  template <class Pred> int max_right(int root, int l, Pred f) const {
+    assert(0 <= l && l <= n);
+    assert(f(e()));
+    if (l == n)
+      return n;
+    assert(root != -1);
+    S current = e();
+    return max_right_rec(root, 0, n, l, f, current, false, id());
+  }
+
+  // version root 上での二分探索: f(prod(root, l, r)) = true となる最小の l (O(log N))
+  template <class Pred> int min_left(int root, int r, Pred f) const {
+    assert(0 <= r && r <= n);
+    assert(f(e()));
+    if (r == 0)
+      return 0;
+    assert(root != -1);
+    S current = e();
+    return min_left_rec(root, 0, n, r, f, current, false, id());
+  }
+
+private:
+  int make_leaf(S val) {
+    pool.emplace_back(val, id(), -1, -1, false);
+    return (int)pool.size() - 1;
+  }
+
+  int make_node(int lc, int rc) {
+    S val = op(pool[lc].val, pool[rc].val);
+    pool.emplace_back(val, id(), lc, rc, false);
+    return (int)pool.size() - 1;
+  }
+
+  int build_rec(int l, int r, const vector<S> &v) {
+    if (r - l == 1)
+      return make_leaf(v[l]);
+    int m = l + (r - l) / 2;
+    int lc = build_rec(l, m, v);
+    int rc = build_rec(m, r, v);
+    return make_node(lc, rc);
+  }
+
+  int build_empty_rec(int l, int r) {
+    if (r - l == 1)
+      return make_leaf(e());
+    int m = l + (r - l) / 2;
+    int lc = build_empty_rec(l, m);
+    int rc = build_empty_rec(m, r);
+    return make_node(lc, rc);
+  }
+
+  int clone_apply(int u, F f) {
+    Node nd = pool[u]; // pool 拡張前に値コピー
+    nd.val = mapping(f, nd.val);
+    if (nd.left != -1) {
+      nd.lazy = nd.has_lazy ? composition(f, nd.lazy) : f;
+      nd.has_lazy = true;
+    }
+    pool.push_back(nd);
+    return (int)pool.size() - 1;
+  }
+
+  pair<int, int> clone_push(int u) {
+    int lc = pool[u].left;
+    int rc = pool[u].right;
+    bool hl = pool[u].has_lazy;
+    if (!hl)
+      return {lc, rc};
+    F lz = pool[u].lazy;
+    int nlc = clone_apply(lc, lz);
+    int nrc = clone_apply(rc, lz);
+    return {nlc, nrc};
+  }
+
+  int set_rec(int u, int l, int r, int p, S x) {
+    if (r - l == 1)
+      return make_leaf(x);
+    auto [lc, rc] = clone_push(u);
+    int m = l + (r - l) / 2;
+    if (p < m) {
+      lc = set_rec(lc, l, m, p, x);
+    } else {
+      rc = set_rec(rc, m, r, p, x);
+    }
+    return make_node(lc, rc);
+  }
+
+  int apply_rec(int u, int l, int r, int ql, int qr, F f) {
+    if (qr <= l || r <= ql)
+      return u;
+    if (ql <= l && r <= qr)
+      return clone_apply(u, f);
+    auto [lc, rc] = clone_push(u);
+    int m = l + (r - l) / 2;
+    int nlc = apply_rec(lc, l, m, ql, qr, f);
+    int nrc = apply_rec(rc, m, r, ql, qr, f);
+    return make_node(nlc, nrc);
+  }
+
+  int copy_rec(int du, int su, int l, int r, int ql, int qr) {
+    if (qr <= l || r <= ql)
+      return du;
+    if (ql <= l && r <= qr)
+      return su;
+    auto [dlc, drc] = clone_push(du);
+    auto [slc, src] = clone_push(su);
+    int m = l + (r - l) / 2;
+    int nlc = copy_rec(dlc, slc, l, m, ql, qr);
+    int nrc = copy_rec(drc, src, m, r, ql, qr);
+    return make_node(nlc, nrc);
+  }
+
+  void combine_acc(int u, bool has_acc, const F &acc, bool &out_has,
+                   F &out_acc) const {
+    if (!pool[u].has_lazy) {
+      out_has = has_acc;
+      out_acc = acc;
+    } else if (!has_acc) {
+      out_has = true;
+      out_acc = pool[u].lazy;
+    } else {
+      out_has = true;
+      out_acc = composition(acc, pool[u].lazy);
+    }
+  }
+
+  S prod_rec(int u, int l, int r, int ql, int qr, bool has_acc, F acc) const {
+    if (qr <= l || r <= ql)
+      return e();
+    if (ql <= l && r <= qr)
+      return has_acc ? mapping(acc, pool[u].val) : pool[u].val;
+    bool nhas = false;
+    F nacc = id();
+    combine_acc(u, has_acc, acc, nhas, nacc);
+    int m = l + (r - l) / 2;
+    return op(prod_rec(pool[u].left, l, m, ql, qr, nhas, nacc),
+              prod_rec(pool[u].right, m, r, ql, qr, nhas, nacc));
+  }
+
+  template <class Pred>
+  int max_right_rec(int u, int l, int r, int ql, Pred f, S &current,
+                    bool has_acc, F acc) const {
+    if (r <= ql)
+      return r;
+    if (ql <= l) {
+      S v = has_acc ? mapping(acc, pool[u].val) : pool[u].val;
+      S nxt = op(current, v);
+      if (f(nxt)) {
+        current = nxt;
+        return r;
+      }
+      if (r - l == 1)
+        return l;
+    }
+    bool nhas = false;
+    F nacc = id();
+    combine_acc(u, has_acc, acc, nhas, nacc);
+    int m = l + (r - l) / 2;
+    int res = max_right_rec(pool[u].left, l, m, ql, f, current, nhas, nacc);
+    if (res < m)
+      return res;
+    return max_right_rec(pool[u].right, m, r, ql, f, current, nhas, nacc);
+  }
+
+  template <class Pred>
+  int min_left_rec(int u, int l, int r, int qr, Pred f, S &current,
+                   bool has_acc, F acc) const {
+    if (qr <= l)
+      return l;
+    if (r <= qr) {
+      S v = has_acc ? mapping(acc, pool[u].val) : pool[u].val;
+      S nxt = op(v, current);
+      if (f(nxt)) {
+        current = nxt;
+        return l;
+      }
+      if (r - l == 1)
+        return r;
+    }
+    bool nhas = false;
+    F nacc = id();
+    combine_acc(u, has_acc, acc, nhas, nacc);
+    int m = l + (r - l) / 2;
+    int res = min_left_rec(pool[u].right, m, r, qr, f, current, nhas, nacc);
+    if (res > m)
+      return res;
+    return min_left_rec(pool[u].left, l, m, qr, f, current, nhas, nacc);
+  }
+};
+```
+
+</details>
+
+---
+
+#### PersistentSegTree2D (完全永続2次元セグ木)
+巨大な 2 次元座標範囲 `[XL, XR) × [YL, YR)`（負座標や $10^9$ 級対応）に対して、過去のあらゆるバージョン (root ID) を保持したまま 1 点更新 (`set` / `apply`) と矩形領域クエリ (`prod`) を $O(\log X \log Y)$ で処理します。参照クエリは一切ノードを生成しません。
+- **ファイル**: `mylib/PersistentSegTree2D.hpp`
+- **計算量**: `build` $O(HW \log H)$ / `set`, `apply`, `get`, `prod` $O(\log X \log Y)$ / `all_prod` $O(1)$
+
+```cpp
+#include "mylib/PersistentSegTree2D.hpp"
+
+long long op(long long a, long long b) { return a + b; }
+long long e() { return 0; }
+
+PersistentSegTree2D<long long, op, e> pst(1000000000LL, 1000000000LL);
+int v0 = pst.empty_root();
+int v1 = pst.apply(v0, 10, 20, 5);
+int v2 = pst.set(v1, 10, 20, 12);
+long long a1 = pst.prod(v1, 0, 0, 100, 100); // 5
+long long a2 = pst.prod(v2, 0, 0, 100, 100); // 12
+```
+
+<details>
+<summary><b>ソースコードを展開 (PersistentSegTree2D.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <cstdint>
+#include <vector>
+
+using namespace std;
+
+// 完全永続 2 次元セグメント木 (Fully Persistent 2D Segment Tree)
+// 座標範囲 [XL, XR) × [YL, YR) (例: 10^9 × 10^9 や負座標) に対して、
+// 過去のあらゆるバージョン (root ID) を保持したまま 1 点更新 (set / apply) と
+// 矩形領域クエリ (prod) を O(log X * log Y) で処理する。参照クエリはノードを生成しない。
+// 注意: 演算 op は可換 (op(a, b) == op(b, a)) である必要があります。
+//
+// S: 要素の型
+// op: 2つの S を結合する可換演算
+// e: 単位元を返す関数
+template <class S, S (*op)(S, S), S (*e)()> struct PersistentSegTree2D {
+  using Index = long long;
+
+  struct YNode {
+    S val;
+    int left, right;
+    YNode(S v, int l, int r) : val(v), left(l), right(r) {}
+  };
+
+  struct XNode {
+    int left, right;
+    int y_root;
+    XNode(int l, int r, int yr) : left(l), right(r), y_root(yr) {}
+  };
+
+  Index XL, XR, YL, YR;
+  vector<XNode> x_pool;
+  vector<YNode> y_pool;
+
+  PersistentSegTree2D(Index max_x = (1LL << 30), Index max_y = (1LL << 30))
+      : PersistentSegTree2D(0, max_x, 0, max_y) {}
+
+  PersistentSegTree2D(Index xl, Index xr, Index yl, Index yr)
+      : XL(xl), XR(xr), YL(yl), YR(yr) {
+    assert(xl <= xr && yl <= yr);
+  }
+
+  // 空 (すべて e()) の初期バージョン (根ノードID = -1) を返す
+  int empty_root() const { return -1; }
+
+  void clear() {
+    x_pool.clear();
+    y_pool.clear();
+  }
+
+  void reserve(size_t x_cap, size_t y_cap) {
+    x_pool.reserve(x_cap);
+    y_pool.reserve(y_cap);
+  }
+
+  // 2次元配列 v から初期バージョンを O(HW log H) で構築 (座標範囲も [0, H) × [0, W) に設定)
+  int build(const vector<vector<S>> &v) {
+    XL = 0;
+    XR = (Index)v.size();
+    YL = 0;
+    YR = (XR == 0 ? 0 : (Index)v[0].size());
+    if (XL == XR || YL == YR)
+      return -1;
+    for (Index i = 1; i < XR; ++i) {
+      assert((Index)v[i].size() == YR);
+    }
+    return build_x(0, XR, v);
+  }
+
+  // version root の (x, y) を val に置き換えた新しい根IDを返す (O(log X * log Y))
+  int set(int root, Index x, Index y, S val) {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    return set_x(root, XL, XR, x, y, val);
+  }
+
+  // version root の (x, y) に val を作用 (A[x][y] = op(A[x][y], val)) した新しい根IDを返す (O(log X * log Y))
+  int apply(int root, Index x, Index y, S val) {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    return apply_x(root, XL, XR, x, y, val);
+  }
+
+  // version root における (x, y) を取得 (ノード生成なし, O(log X * log Y))
+  S get(int root, Index x, Index y) const {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    int xu = root;
+    Index l = XL, r = XR;
+    while (xu != -1 && !is_unit(l, r)) {
+      Index m = midpoint(l, r);
+      if (x < m) {
+        xu = x_pool[xu].left;
+        r = m;
+      } else {
+        xu = x_pool[xu].right;
+        l = m;
+      }
+    }
+    if (xu == -1)
+      return e();
+    return get_y(x_pool[xu].y_root, y);
+  }
+
+  // version root における矩形区間 [x1, x2) × [y1, y2) の総積を取得 (ノード生成なし, O(log X * log Y))
+  S prod(int root, Index x1, Index y1, Index x2, Index y2) const {
+    if (x1 >= x2 || y1 >= y2)
+      return e();
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    return prod_x(root, XL, XR, x1, x2, y1, y2);
+  }
+
+  // version root の全矩形領域の総積を取得 (O(1))
+  S all_prod(int root) const {
+    if (root == -1 || x_pool[root].y_root == -1)
+      return e();
+    return y_pool[x_pool[root].y_root].val;
+  }
+
+  int x_node_count() const { return (int)x_pool.size(); }
+  int y_node_count() const { return (int)y_pool.size(); }
+  int node_count() const { return x_node_count() + y_node_count(); }
+
+private:
+  static inline bool is_unit(Index l, Index r) {
+    return static_cast<uint64_t>(r) - static_cast<uint64_t>(l) == 1ULL;
+  }
+
+  static inline Index midpoint(Index l, Index r) {
+    uint64_t diff = static_cast<uint64_t>(r) - static_cast<uint64_t>(l);
+    return static_cast<Index>(static_cast<uint64_t>(l) + (diff >> 1));
+  }
+
+  int make_x_node(int l, int r, int yr) {
+    x_pool.emplace_back(l, r, yr);
+    return (int)x_pool.size() - 1;
+  }
+
+  int make_y_node(S val, int l, int r) {
+    y_pool.emplace_back(val, l, r);
+    return (int)y_pool.size() - 1;
+  }
+
+  int merge_y_build(int lu, int ru) {
+    if (lu == -1)
+      return ru;
+    if (ru == -1)
+      return lu;
+    S val = op(y_pool[lu].val, y_pool[ru].val);
+    int ll = y_pool[lu].left, lr = y_pool[lu].right;
+    int rl = y_pool[ru].left, rr = y_pool[ru].right;
+    if (ll == -1 && lr == -1 && rl == -1 && rr == -1) {
+      return make_y_node(val, -1, -1);
+    }
+    int nl = merge_y_build(ll, rl);
+    int nr = merge_y_build(lr, rr);
+    return make_y_node(val, nl, nr);
+  }
+
+  int build_y(Index l, Index r, const vector<S> &row) {
+    if (is_unit(l, r))
+      return make_y_node(row[l], -1, -1);
+    Index m = midpoint(l, r);
+    int lc = build_y(l, m, row);
+    int rc = build_y(m, r, row);
+    S val = op(y_pool[lc].val, y_pool[rc].val);
+    return make_y_node(val, lc, rc);
+  }
+
+  int build_x(Index l, Index r, const vector<vector<S>> &v) {
+    if (is_unit(l, r)) {
+      int yr = build_y(YL, YR, v[l]);
+      return make_x_node(-1, -1, yr);
+    }
+    Index m = midpoint(l, r);
+    int lc = build_x(l, m, v);
+    int rc = build_x(m, r, v);
+    int yr = merge_y_build(x_pool[lc].y_root, x_pool[rc].y_root);
+    return make_x_node(lc, rc, yr);
+  }
+
+  S get_y(int yu, Index y) const {
+    Index l = YL, r = YR;
+    while (yu != -1 && !is_unit(l, r)) {
+      Index m = midpoint(l, r);
+      if (y < m) {
+        yu = y_pool[yu].left;
+        r = m;
+      } else {
+        yu = y_pool[yu].right;
+        l = m;
+      }
+    }
+    return (yu == -1 ? e() : y_pool[yu].val);
+  }
+
+  int set_y(int yu, Index l, Index r, Index y, S val) {
+    if (is_unit(l, r))
+      return make_y_node(val, -1, -1);
+    int lc = (yu == -1 ? -1 : y_pool[yu].left);
+    int rc = (yu == -1 ? -1 : y_pool[yu].right);
+    Index m = midpoint(l, r);
+    if (y < m) {
+      lc = set_y(lc, l, m, y, val);
+    } else {
+      rc = set_y(rc, m, r, y, val);
+    }
+    S lv = (lc == -1 ? e() : y_pool[lc].val);
+    S rv = (rc == -1 ? e() : y_pool[rc].val);
+    return make_y_node(op(lv, rv), lc, rc);
+  }
+
+  int apply_y(int yu, Index l, Index r, Index y, S val) {
+    if (is_unit(l, r)) {
+      S cur = (yu == -1 ? e() : y_pool[yu].val);
+      return make_y_node(op(cur, val), -1, -1);
+    }
+    int lc = (yu == -1 ? -1 : y_pool[yu].left);
+    int rc = (yu == -1 ? -1 : y_pool[yu].right);
+    Index m = midpoint(l, r);
+    if (y < m) {
+      lc = apply_y(lc, l, m, y, val);
+    } else {
+      rc = apply_y(rc, m, r, y, val);
+    }
+    S lv = (lc == -1 ? e() : y_pool[lc].val);
+    S rv = (rc == -1 ? e() : y_pool[rc].val);
+    return make_y_node(op(lv, rv), lc, rc);
+  }
+
+  S prod_y(int yu, Index l, Index r, Index qy1, Index qy2) const {
+    if (yu == -1 || qy2 <= l || r <= qy1)
+      return e();
+    if (qy1 <= l && r <= qy2)
+      return y_pool[yu].val;
+    Index m = midpoint(l, r);
+    return op(prod_y(y_pool[yu].left, l, m, qy1, qy2),
+              prod_y(y_pool[yu].right, m, r, qy1, qy2));
+  }
+
+  int set_x(int xu, Index l, Index r, Index x, Index y, S val) {
+    int lc = (xu == -1 ? -1 : x_pool[xu].left);
+    int rc = (xu == -1 ? -1 : x_pool[xu].right);
+    int yr = (xu == -1 ? -1 : x_pool[xu].y_root);
+    if (is_unit(l, r)) {
+      int nyr = set_y(yr, YL, YR, y, val);
+      return make_x_node(-1, -1, nyr);
+    }
+    Index m = midpoint(l, r);
+    if (x < m) {
+      lc = set_x(lc, l, m, x, y, val);
+    } else {
+      rc = set_x(rc, m, r, x, y, val);
+    }
+    S lv = (lc == -1 ? e() : get_y(x_pool[lc].y_root, y));
+    S rv = (rc == -1 ? e() : get_y(x_pool[rc].y_root, y));
+    int nyr = set_y(yr, YL, YR, y, op(lv, rv));
+    return make_x_node(lc, rc, nyr);
+  }
+
+  int apply_x(int xu, Index l, Index r, Index x, Index y, S val) {
+    int lc = (xu == -1 ? -1 : x_pool[xu].left);
+    int rc = (xu == -1 ? -1 : x_pool[xu].right);
+    int yr = (xu == -1 ? -1 : x_pool[xu].y_root);
+    int nyr = apply_y(yr, YL, YR, y, val);
+    if (is_unit(l, r))
+      return make_x_node(-1, -1, nyr);
+    Index m = midpoint(l, r);
+    if (x < m) {
+      lc = apply_x(lc, l, m, x, y, val);
+    } else {
+      rc = apply_x(rc, m, r, x, y, val);
+    }
+    return make_x_node(lc, rc, nyr);
+  }
+
+  S prod_x(int xu, Index l, Index r, Index qx1, Index qx2, Index qy1,
+           Index qy2) const {
+    if (xu == -1 || qx2 <= l || r <= qx1)
+      return e();
+    if (qx1 <= l && r <= qx2)
+      return prod_y(x_pool[xu].y_root, YL, YR, qy1, qy2);
+    Index m = midpoint(l, r);
+    return op(prod_x(x_pool[xu].left, l, m, qx1, qx2, qy1, qy2),
+              prod_x(x_pool[xu].right, m, r, qx1, qx2, qy1, qy2));
+  }
+};
+```
+
+</details>
+
+---
+
+#### LazyPersistentSegTree2D / LazyPersistentAddSum2D (完全永続遅延2次元セグ木)
+過去の全バージョンを保持しながら 2 次元矩形更新・矩形集約を行う 2 種類のライブラリを収録しています（参照クエリはノード消費 0）。
+- **ファイル**: `mylib/LazyPersistentSegTree2D.hpp`
+- **含まれる構造体**:
+  - **`LazyPersistentSegTree2D`**（永続四分木 + Copy-on-Push）: Range Assign / Range Affine / Range Add + Min など任意の遅延作用素や `copy_rect` に対応。
+  - **`LazyPersistentAddSum2D<T>`**（完全永続タグ永続型 2D セグ木）: 矩形加算 + 矩形和に特化し、巨大座標や細長い矩形でも確実に 1 クエリ $O(\log X \log Y)$ で動作します。
+
+```cpp
+#include "mylib/LazyPersistentSegTree2D.hpp"
+
+LazyPersistentAddSum2D<long long> pst(1000000000LL, 1000000000LL);
+int v0 = pst.empty_root();
+int v1 = pst.add(v0, 10, 20, 1000, 2000, 3);
+int v2 = pst.add(v0, 50, 50, 200, 200, 7); // v0 から別分岐
+long long s1 = pst.sum(v1, 0, 0, 500, 500);
+long long s2 = pst.sum(v2, 0, 0, 500, 500);
+```
+
+<details>
+<summary><b>ソースコードを展開 (LazyPersistentSegTree2D.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <cstdint>
+#include <vector>
+
+using namespace std;
+
+// 1. 完全永続遅延 2 次元セグメント木 (永続四分木 + Copy-on-Push)
+// 過去バージョンをすべて保持したまま、矩形区間 [x1, x2) × [y1, y2) への任意の遅延作用
+// (Range Assign, Range Affine, Range Add + Min/Max 等) と copy_rect を処理する。
+// 参照クエリ (get / prod / all_prod) はノードを生成しない (const)。
+// ※ 矩形加算 + 矩形和だけを高速に処理したい場合は下の LazyPersistentAddSum2D を推奨。
+template <class S, S (*op)(S, S), S (*e)(), class F,
+          S (*mapping)(F, S, long long, long long), F (*composition)(F, F),
+          F (*id)(),
+          S (*init_node)(long long, long long, long long, long long) = nullptr>
+struct LazyPersistentSegTree2D {
+  using Index = long long;
+
+  struct Node {
+    S val;
+    F lazy;
+    int ch[4];
+    bool has_lazy;
+    Node(S v, F lz, int c0, int c1, int c2, int c3, bool hl)
+        : val(v), lazy(lz), ch{c0, c1, c2, c3}, has_lazy(hl) {}
+  };
+
+  Index XL, XR, YL, YR;
+  vector<Node> pool;
+
+  LazyPersistentSegTree2D(Index max_x = (1LL << 15), Index max_y = (1LL << 15))
+      : LazyPersistentSegTree2D(0, max_x, 0, max_y) {}
+
+  LazyPersistentSegTree2D(Index xl, Index xr, Index yl, Index yr)
+      : XL(xl), XR(xr), YL(yl), YR(yr) {
+    assert(xl <= xr && yl <= yr);
+  }
+
+  int empty_root() const { return -1; }
+  void clear() { pool.clear(); }
+  void reserve(size_t cap) { pool.reserve(cap); }
+  int node_count() const { return (int)pool.size(); }
+
+  // version root の (x, y) を val に更新した新しい根IDを返す
+  int set(int root, Index x, Index y, S val) {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    return set_rec(root, XL, XR, YL, YR, x, y, val);
+  }
+
+  // version root の矩形区間 [x1, x2) × [y1, y2) に作用素 f を適用した新しい根IDを返す
+  int apply(int root, Index x1, Index y1, Index x2, Index y2, F f) {
+    if (x1 >= x2 || y1 >= y2)
+      return root;
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    return apply_rec(root, XL, XR, YL, YR, x1, y1, x2, y2, f);
+  }
+
+  // version dst_root の矩形 [x1, x2) × [y1, y2) を src_root の同じ矩形で置き換えた新しい根IDを返す
+  int copy_rect(int dst_root, int src_root, Index x1, Index y1, Index x2,
+                Index y2) {
+    if (x1 >= x2 || y1 >= y2)
+      return dst_root;
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    return copy_rec(dst_root, src_root, XL, XR, YL, YR, x1, y1, x2, y2);
+  }
+
+  // version root における (x, y) を取得 (ノード生成なし)
+  S get(int root, Index x, Index y) const {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    int u = root;
+    Index xl = XL, xr = XR, yl = YL, yr = YR;
+    bool has_acc = false;
+    F acc = id();
+    while (u != -1 && !(is_unit(xl, xr) && is_unit(yl, yr))) {
+      if (pool[u].has_lazy) {
+        acc = has_acc ? composition(acc, pool[u].lazy) : pool[u].lazy;
+        has_acc = true;
+      }
+      Index xs[2], ys[2];
+      int nx, ny;
+      child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+      int ix = (nx == 2 && x >= xs[1]) ? 1 : 0;
+      int iy = (ny == 2 && y >= ys[1]) ? 1 : 0;
+      xl = xs[ix];
+      xr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      yl = ys[iy];
+      yr = (iy + 1 < ny ? ys[iy + 1] : yr);
+      u = pool[u].ch[ix * 2 + iy];
+    }
+    if (u == -1) {
+      S base = default_val(x, x + 1, y, y + 1);
+      return has_acc ? mapping(acc, base, 1, 1) : base;
+    }
+    return has_acc ? mapping(acc, pool[u].val, 1, 1) : pool[u].val;
+  }
+
+  // version root における矩形区間 [x1, x2) × [y1, y2) の総積を取得 (ノード生成なし)
+  S prod(int root, Index x1, Index y1, Index x2, Index y2) const {
+    if (x1 >= x2 || y1 >= y2)
+      return e();
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    return prod_rec(root, XL, XR, YL, YR, x1, y1, x2, y2, false, id());
+  }
+
+  // version root の全矩形領域の総積を取得 (O(1))
+  S all_prod(int root) const {
+    if (XL >= XR || YL >= YR)
+      return e();
+    if (root == -1)
+      return default_val(XL, XR, YL, YR);
+    return pool[root].val;
+  }
+
+private:
+  static inline bool is_unit(Index l, Index r) {
+    return static_cast<uint64_t>(r) - static_cast<uint64_t>(l) == 1ULL;
+  }
+
+  static inline Index midpoint(Index l, Index r) {
+    uint64_t diff = static_cast<uint64_t>(r) - static_cast<uint64_t>(l);
+    return static_cast<Index>(static_cast<uint64_t>(l) + (diff >> 1));
+  }
+
+  static S default_val(Index xl, Index xr, Index yl, Index yr) {
+    if constexpr (init_node != nullptr) {
+      return init_node(xl, xr, yl, yr);
+    } else {
+      (void)xl;
+      (void)xr;
+      (void)yl;
+      (void)yr;
+      return e();
+    }
+  }
+
+  static void child_bounds(Index xl, Index xr, Index yl, Index yr, Index xs[2],
+                           int &nx, Index ys[2], int &ny) {
+    bool ux = is_unit(xl, xr), uy = is_unit(yl, yr);
+    xs[0] = xl;
+    xs[1] = ux ? xr : midpoint(xl, xr);
+    nx = ux ? 1 : 2;
+    ys[0] = yl;
+    ys[1] = uy ? yr : midpoint(yl, yr);
+    ny = uy ? 1 : 2;
+  }
+
+  int make_leaf(S val) {
+    pool.emplace_back(val, id(), -1, -1, -1, -1, false);
+    return (int)pool.size() - 1;
+  }
+
+  int make_node(Index xl, Index xr, Index yl, Index yr, const int c[4]) {
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    S res = e();
+    bool first = true;
+    for (int ix = 0; ix < nx; ++ix) {
+      Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      for (int iy = 0; iy < ny; ++iy) {
+        Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+        int cu = c[ix * 2 + iy];
+        S cv = (cu == -1 ? default_val(cxl, cxr, cyl, cyr) : pool[cu].val);
+        if (first) {
+          res = cv;
+          first = false;
+        } else {
+          res = op(res, cv);
+        }
+      }
+    }
+    pool.emplace_back(res, id(), c[0], c[1], c[2], c[3], false);
+    return (int)pool.size() - 1;
+  }
+
+  int clone_apply(int u, Index xl, Index xr, Index yl, Index yr, F f) {
+    Node nd = (u == -1) ? Node(default_val(xl, xr, yl, yr), id(), -1, -1, -1,
+                               -1, false)
+                        : pool[u];
+    nd.val = mapping(f, nd.val, xr - xl, yr - yl);
+    if (!(is_unit(xl, xr) && is_unit(yl, yr))) {
+      nd.lazy = nd.has_lazy ? composition(f, nd.lazy) : f;
+      nd.has_lazy = true;
+    }
+    pool.push_back(nd);
+    return (int)pool.size() - 1;
+  }
+
+  void clone_push(int u, Index xl, Index xr, Index yl, Index yr, int out_c[4]) {
+    if (u == -1) {
+      out_c[0] = out_c[1] = out_c[2] = out_c[3] = -1;
+      return;
+    }
+    int c[4] = {pool[u].ch[0], pool[u].ch[1], pool[u].ch[2], pool[u].ch[3]};
+    bool hl = pool[u].has_lazy;
+    if (!hl) {
+      for (int k = 0; k < 4; ++k)
+        out_c[k] = c[k];
+      return;
+    }
+    F lz = pool[u].lazy;
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+    for (int k = 0; k < 4; ++k)
+      out_c[k] = -1;
+    for (int ix = 0; ix < nx; ++ix) {
+      Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      for (int iy = 0; iy < ny; ++iy) {
+        Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+        int cid = ix * 2 + iy;
+        out_c[cid] = clone_apply(c[cid], cxl, cxr, cyl, cyr, lz);
+      }
+    }
+  }
+
+  int set_rec(int u, Index xl, Index xr, Index yl, Index yr, Index x, Index y,
+              S val) {
+    if (is_unit(xl, xr) && is_unit(yl, yr))
+      return make_leaf(val);
+    int c[4];
+    clone_push(u, xl, xr, yl, yr, c);
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    int ix = (nx == 2 && x >= xs[1]) ? 1 : 0;
+    int iy = (ny == 2 && y >= ys[1]) ? 1 : 0;
+    Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+    Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+    int cid = ix * 2 + iy;
+    c[cid] = set_rec(c[cid], cxl, cxr, cyl, cyr, x, y, val);
+    return make_node(xl, xr, yl, yr, c);
+  }
+
+  int apply_rec(int u, Index xl, Index xr, Index yl, Index yr, Index qx1,
+                Index qy1, Index qx2, Index qy2, F f) {
+    if (qx2 <= xl || xr <= qx1 || qy2 <= yl || yr <= qy1)
+      return u;
+    if (qx1 <= xl && xr <= qx2 && qy1 <= yl && yr <= qy2)
+      return clone_apply(u, xl, xr, yl, yr, f);
+
+    int c[4];
+    clone_push(u, xl, xr, yl, yr, c);
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    for (int ix = 0; ix < nx; ++ix) {
+      Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      for (int iy = 0; iy < ny; ++iy) {
+        Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+        int cid = ix * 2 + iy;
+        c[cid] =
+            apply_rec(c[cid], cxl, cxr, cyl, cyr, qx1, qy1, qx2, qy2, f);
+      }
+    }
+    return make_node(xl, xr, yl, yr, c);
+  }
+
+  int copy_rec(int du, int su, Index xl, Index xr, Index yl, Index yr,
+               Index qx1, Index qy1, Index qx2, Index qy2) {
+    if (qx2 <= xl || xr <= qx1 || qy2 <= yl || yr <= qy1)
+      return du;
+    if (qx1 <= xl && xr <= qx2 && qy1 <= yl && yr <= qy2)
+      return su;
+
+    int dc[4], sc[4];
+    clone_push(du, xl, xr, yl, yr, dc);
+    clone_push(su, xl, xr, yl, yr, sc);
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    for (int ix = 0; ix < nx; ++ix) {
+      Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      for (int iy = 0; iy < ny; ++iy) {
+        Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+        int cid = ix * 2 + iy;
+        dc[cid] = copy_rec(dc[cid], sc[cid], cxl, cxr, cyl, cyr, qx1, qy1, qx2,
+                           qy2);
+      }
+    }
+    return make_node(xl, xr, yl, yr, dc);
+  }
+
+  S prod_rec(int u, Index xl, Index xr, Index yl, Index yr, Index qx1,
+             Index qy1, Index qx2, Index qy2, bool has_acc, F acc) const {
+    if (qx2 <= xl || xr <= qx1 || qy2 <= yl || yr <= qy1)
+      return e();
+    if (u == -1) {
+      Index cxl = max(xl, qx1), cxr = min(xr, qx2);
+      Index cyl = max(yl, qy1), cyr = min(yr, qy2);
+      S base = default_val(cxl, cxr, cyl, cyr);
+      return has_acc ? mapping(acc, base, cxr - cxl, cyr - cyl) : base;
+    }
+    if (qx1 <= xl && xr <= qx2 && qy1 <= yl && yr <= qy2) {
+      return has_acc ? mapping(acc, pool[u].val, xr - xl, yr - yl)
+                     : pool[u].val;
+    }
+    bool nhas = has_acc;
+    F nacc = acc;
+    if (pool[u].has_lazy) {
+      nacc = has_acc ? composition(acc, pool[u].lazy) : pool[u].lazy;
+      nhas = true;
+    }
+
+    Index xs[2], ys[2];
+    int nx, ny;
+    child_bounds(xl, xr, yl, yr, xs, nx, ys, ny);
+
+    S res = e();
+    bool first = true;
+    for (int ix = 0; ix < nx; ++ix) {
+      Index cxl = xs[ix], cxr = (ix + 1 < nx ? xs[ix + 1] : xr);
+      for (int iy = 0; iy < ny; ++iy) {
+        Index cyl = ys[iy], cyr = (iy + 1 < ny ? ys[iy + 1] : yr);
+        S cv = prod_rec(pool[u].ch[ix * 2 + iy], cxl, cxr, cyl, cyr, qx1, qy1,
+                        qx2, qy2, nhas, nacc);
+        if (first) {
+          res = cv;
+          first = false;
+        } else {
+          res = op(res, cv);
+        }
+      }
+    }
+    return res;
+  }
+};
+
+// 2. 矩形加算・矩形和特化 完全永続タグ永続型 2 次元セグメント木 (LazyPersistentAddSum2D)
+// 巨大座標・細長い矩形を含む過去の全バージョンに対して、矩形加算 (add -> 新しい根ID) と
+// 矩形和 (sum) をどちらも 1 クエリ必ず O(log X * log Y) で処理する。参照はノードを生成しない。
+template <typename T = long long> struct LazyPersistentAddSum2D {
+  using Index = long long;
+
+  struct YNode {
+    T add_tag;
+    T sub_sum;
+    int left, right;
+    YNode(T tag, T sub, int l, int r)
+        : add_tag(tag), sub_sum(sub), left(l), right(r) {}
+  };
+
+  struct XNode {
+    int left, right;
+    int y_tag_root;
+    int y_sub_root;
+    XNode(int l, int r, int yt, int ys)
+        : left(l), right(r), y_tag_root(yt), y_sub_root(ys) {}
+  };
+
+  Index XL, XR, YL, YR;
+  vector<XNode> x_pool;
+  vector<YNode> y_pool;
+
+  LazyPersistentAddSum2D(Index max_x = (1LL << 30), Index max_y = (1LL << 30))
+      : LazyPersistentAddSum2D(0, max_x, 0, max_y) {}
+
+  LazyPersistentAddSum2D(Index xl, Index xr, Index yl, Index yr)
+      : XL(xl), XR(xr), YL(yl), YR(yr) {
+    assert(xl <= xr && yl <= yr);
+  }
+
+  int empty_root() const { return -1; }
+
+  void clear() {
+    x_pool.clear();
+    y_pool.clear();
+  }
+
+  void reserve(size_t x_cap, size_t y_cap) {
+    x_pool.reserve(x_cap);
+    y_pool.reserve(y_cap);
+  }
+
+  // version root の矩形 [x1, x2) × [y1, y2) に val を加算した新しい根IDを返す (O(log X * log Y))
+  int add(int root, Index x1, Index y1, Index x2, Index y2, T val) {
+    if (x1 >= x2 || y1 >= y2 || val == T(0))
+      return root;
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    return add_x(root, XL, XR, x1, x2, y1, y2, val);
+  }
+
+  // version root における矩形 [x1, x2) × [y1, y2) の総和を取得 (ノード生成なし, O(log X * log Y))
+  T sum(int root, Index x1, Index y1, Index x2, Index y2) const {
+    if (x1 >= x2 || y1 >= y2)
+      return T(0);
+    assert(XL <= x1 && x2 <= XR && YL <= y1 && y2 <= YR);
+    return sum_x(root, XL, XR, x1, x2, y1, y2);
+  }
+
+  // version root における 1 点 (x, y) を取得 (O(log X * log Y))
+  T get(int root, Index x, Index y) const {
+    assert(XL <= x && x < XR && YL <= y && y < YR);
+    return sum(root, x, y, x + 1, y + 1);
+  }
+
+  T all_sum(int root) const {
+    if (XL >= XR || YL >= YR)
+      return T(0);
+    return sum_x(root, XL, XR, XL, XR, YL, YR);
+  }
+
+  int x_node_count() const { return (int)x_pool.size(); }
+  int y_node_count() const { return (int)y_pool.size(); }
+  int node_count() const { return x_node_count() + y_node_count(); }
+
+private:
+  static inline Index midpoint(Index l, Index r) {
+    uint64_t diff = static_cast<uint64_t>(r) - static_cast<uint64_t>(l);
+    return static_cast<Index>(static_cast<uint64_t>(l) + (diff >> 1));
+  }
+
+  int add_y(int yu, Index l, Index r, Index qy1, Index qy2, T val) {
+    if (qy2 <= l || r <= qy1)
+      return yu;
+    T tag = (yu == -1 ? T(0) : y_pool[yu].add_tag);
+    T sub = (yu == -1 ? T(0) : y_pool[yu].sub_sum);
+    int lc = (yu == -1 ? -1 : y_pool[yu].left);
+    int rc = (yu == -1 ? -1 : y_pool[yu].right);
+    if (qy1 <= l && r <= qy2) {
+      y_pool.emplace_back(tag + val, sub, lc, rc);
+      return (int)y_pool.size() - 1;
+    }
+    Index ov = min(r, qy2) - max(l, qy1);
+    sub += val * static_cast<T>(ov);
+    Index m = midpoint(l, r);
+    lc = add_y(lc, l, m, qy1, qy2, val);
+    rc = add_y(rc, m, r, qy1, qy2, val);
+    y_pool.emplace_back(tag, sub, lc, rc);
+    return (int)y_pool.size() - 1;
+  }
+
+  T sum_y(int yu, Index l, Index r, Index qy1, Index qy2) const {
+    if (yu == -1 || qy2 <= l || r <= qy1)
+      return T(0);
+    Index ov = min(r, qy2) - max(l, qy1);
+    T res = y_pool[yu].add_tag * static_cast<T>(ov);
+    if (qy1 <= l && r <= qy2)
+      return res + y_pool[yu].sub_sum;
+    Index m = midpoint(l, r);
+    res += sum_y(y_pool[yu].left, l, m, qy1, qy2);
+    res += sum_y(y_pool[yu].right, m, r, qy1, qy2);
+    return res;
+  }
+
+  int add_x(int xu, Index l, Index r, Index qx1, Index qx2, Index qy1,
+            Index qy2, T val) {
+    if (qx2 <= l || r <= qx1)
+      return xu;
+    int lc = (xu == -1 ? -1 : x_pool[xu].left);
+    int rc = (xu == -1 ? -1 : x_pool[xu].right);
+    int yt = (xu == -1 ? -1 : x_pool[xu].y_tag_root);
+    int ys = (xu == -1 ? -1 : x_pool[xu].y_sub_root);
+    if (qx1 <= l && r <= qx2) {
+      yt = add_y(yt, YL, YR, qy1, qy2, val);
+      x_pool.emplace_back(lc, rc, yt, ys);
+      return (int)x_pool.size() - 1;
+    }
+    Index ov = min(r, qx2) - max(l, qx1);
+    ys = add_y(ys, YL, YR, qy1, qy2, val * static_cast<T>(ov));
+    Index m = midpoint(l, r);
+    lc = add_x(lc, l, m, qx1, qx2, qy1, qy2, val);
+    rc = add_x(rc, m, r, qx1, qx2, qy1, qy2, val);
+    x_pool.emplace_back(lc, rc, yt, ys);
+    return (int)x_pool.size() - 1;
+  }
+
+  T sum_x(int xu, Index l, Index r, Index qx1, Index qx2, Index qy1,
+          Index qy2) const {
+    if (xu == -1 || qx2 <= l || r <= qx1)
+      return T(0);
+    Index ov = min(r, qx2) - max(l, qx1);
+    T res =
+        static_cast<T>(ov) * sum_y(x_pool[xu].y_tag_root, YL, YR, qy1, qy2);
+    if (qx1 <= l && r <= qx2)
+      return res + sum_y(x_pool[xu].y_sub_root, YL, YR, qy1, qy2);
+    Index m = midpoint(l, r);
+    res += sum_x(x_pool[xu].left, l, m, qx1, qx2, qy1, qy2);
+    res += sum_x(x_pool[xu].right, m, r, qx1, qx2, qy1, qy2);
+    return res;
+  }
+};
+```
+
+</details>
+
+---
+
+#### SegTreeBeats (Segment Tree Beats・区間chmin/chmax/add/update + min/max/sum)
+通常の遅延セグ木では扱えない **区間 $A_i \leftarrow \min(A_i, x)$ (`range_chmin`)・区間 $A_i \leftarrow \max(A_i, x)$ (`range_chmax`)** に加え、**区間加算 (`range_add`)・区間代入 (`range_update`)・1点代入 (`set`)** と **区間和・区間最小・区間最大・1点取得** を同時に処理します。内部状態はすべて `private:` にカプセル化されています。
+- **ファイル**: `mylib/SegTreeBeats.hpp`
+- **計算量**:
+  - 構築: $O(N)$
+  - `range_chmin` / `range_chmax` / `range_add` / `range_update`: ならし $O(\log N)$（`chmin`/`chmax` と `add` を混在させると最悪 ならし $O(\log^2 N)$）
+  - `range_sum` / `range_min` / `range_max` / `get`: $O(\log N)$、`all_sum` / `all_min` / `all_max`: $O(1)$
+
+```cpp
+#include "mylib/SegTreeBeats.hpp"
+
+vector<long long> a = {3, 1, 4, 1, 5};
+SegTreeBeats beats(a);
+
+beats.range_chmin(0, 4, 2);   // {2, 1, 2, 1, 5}
+beats.range_chmax(1, 5, 3);   // {2, 3, 3, 3, 5}
+beats.range_add(0, 5, 10);    // {12, 13, 13, 13, 15}
+long long s = beats.range_sum(0, 5); // 66
+long long mn = beats.range_min(0, 3); // 12
+```
+
+<details>
+<summary><b>ソースコードを展開 (SegTreeBeats.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+struct SegTreeBeats {
+private:
+  static constexpr long long INF = (1LL << 61);
+
+  int n_ = 0;
+  std::vector<long long> sum_, max1_, max2_, min1_, min2_, lazy_add_;
+  std::vector<int> max_c_, min_c_;
+
+  void init_arrays(int n) {
+    n_ = n;
+    int sz = 4 * std::max(1, n);
+    sum_.assign(sz, 0);
+    max1_.assign(sz, 0);
+    max2_.assign(sz, -INF);
+    min1_.assign(sz, 0);
+    min2_.assign(sz, INF);
+    lazy_add_.assign(sz, 0);
+    max_c_.assign(sz, 0);
+    min_c_.assign(sz, 0);
+  }
+
+  void pull(int u) {
+    int l = u << 1, r = u << 1 | 1;
+    sum_[u] = sum_[l] + sum_[r];
+
+    if (max1_[l] > max1_[r]) {
+      max1_[u] = max1_[l];
+      max_c_[u] = max_c_[l];
+      max2_[u] = std::max(max2_[l], max1_[r]);
+    } else if (max1_[l] < max1_[r]) {
+      max1_[u] = max1_[r];
+      max_c_[u] = max_c_[r];
+      max2_[u] = std::max(max1_[l], max2_[r]);
+    } else {
+      max1_[u] = max1_[l];
+      max_c_[u] = max_c_[l] + max_c_[r];
+      max2_[u] = std::max(max2_[l], max2_[r]);
+    }
+
+    if (min1_[l] < min1_[r]) {
+      min1_[u] = min1_[l];
+      min_c_[u] = min_c_[l];
+      min2_[u] = std::min(min2_[l], min1_[r]);
+    } else if (min1_[l] > min1_[r]) {
+      min1_[u] = min1_[r];
+      min_c_[u] = min_c_[r];
+      min2_[u] = std::min(min1_[l], min2_[r]);
+    } else {
+      min1_[u] = min1_[l];
+      min_c_[u] = min_c_[l] + min_c_[r];
+      min2_[u] = std::min(min2_[l], min2_[r]);
+    }
+  }
+
+  void apply_assign_node(int u, int len, long long v) {
+    sum_[u] = v * len;
+    max1_[u] = min1_[u] = v;
+    max2_[u] = -INF;
+    min2_[u] = INF;
+    max_c_[u] = min_c_[u] = len;
+    lazy_add_[u] = 0;
+  }
+
+  void apply_add_node(int u, int len, long long x) {
+    sum_[u] += x * len;
+    max1_[u] += x;
+    if (max2_[u] != -INF) max2_[u] += x;
+    min1_[u] += x;
+    if (min2_[u] != INF) min2_[u] += x;
+    lazy_add_[u] += x;
+  }
+
+  void apply_chmin_node(int u, int len, long long x) {
+    if (x >= max1_[u]) return;
+    if (max1_[u] == min1_[u]) {
+      apply_assign_node(u, len, x);
+      return;
+    }
+    sum_[u] += (x - max1_[u]) * max_c_[u];
+    if (min2_[u] == max1_[u]) min2_[u] = x;
+    max1_[u] = x;
+  }
+
+  void apply_chmax_node(int u, int len, long long x) {
+    if (x <= min1_[u]) return;
+    if (max1_[u] == min1_[u]) {
+      apply_assign_node(u, len, x);
+      return;
+    }
+    sum_[u] += (x - min1_[u]) * min_c_[u];
+    if (max2_[u] == min1_[u]) max2_[u] = x;
+    min1_[u] = x;
+  }
+
+  void push(int u, int l, int r) {
+    if (r - l <= 1) {
+      lazy_add_[u] = 0;
+      return;
+    }
+    int mid = (l + r) >> 1;
+    int lc = u << 1, rc = u << 1 | 1;
+    if (max1_[u] == min1_[u]) {
+      apply_assign_node(lc, mid - l, max1_[u]);
+      apply_assign_node(rc, r - mid, max1_[u]);
+      lazy_add_[u] = 0;
+      return;
+    }
+    if (lazy_add_[u] != 0) {
+      apply_add_node(lc, mid - l, lazy_add_[u]);
+      apply_add_node(rc, r - mid, lazy_add_[u]);
+      lazy_add_[u] = 0;
+    }
+    if (max1_[u] < max1_[lc]) apply_chmin_node(lc, mid - l, max1_[u]);
+    if (max1_[u] < max1_[rc]) apply_chmin_node(rc, r - mid, max1_[u]);
+    if (min1_[u] > min1_[lc]) apply_chmax_node(lc, mid - l, min1_[u]);
+    if (min1_[u] > min1_[rc]) apply_chmax_node(rc, r - mid, min1_[u]);
+  }
+
+  void build_vec(int u, int l, int r, const std::vector<long long> &v) {
+    lazy_add_[u] = 0;
+    if (r - l == 1) {
+      apply_assign_node(u, 1, v[l]);
+      return;
+    }
+    int mid = (l + r) >> 1;
+    build_vec(u << 1, l, mid, v);
+    build_vec(u << 1 | 1, mid, r, v);
+    pull(u);
+  }
+
+  void build_val(int u, int l, int r, long long val) {
+    apply_assign_node(u, r - l, val);
+    if (r - l == 1) return;
+    int mid = (l + r) >> 1;
+    build_val(u << 1, l, mid, val);
+    build_val(u << 1 | 1, mid, r, val);
+  }
+
+  void update_chmin(int u, int l, int r, int ql, int qr, long long x) {
+    if (qr <= l || r <= ql || max1_[u] <= x) return;
+    if (ql <= l && r <= qr && max2_[u] < x) {
+      apply_chmin_node(u, r - l, x);
+      return;
+    }
+    push(u, l, r);
+    int mid = (l + r) >> 1;
+    update_chmin(u << 1, l, mid, ql, qr, x);
+    update_chmin(u << 1 | 1, mid, r, ql, qr, x);
+    pull(u);
+  }
+
+  void update_chmax(int u, int l, int r, int ql, int qr, long long x) {
+    if (qr <= l || r <= ql || min1_[u] >= x) return;
+    if (ql <= l && r <= qr && x < min2_[u]) {
+      apply_chmax_node(u, r - l, x);
+      return;
+    }
+    push(u, l, r);
+    int mid = (l + r) >> 1;
+    update_chmax(u << 1, l, mid, ql, qr, x);
+    update_chmax(u << 1 | 1, mid, r, ql, qr, x);
+    pull(u);
+  }
+
+  void update_add(int u, int l, int r, int ql, int qr, long long x) {
+    if (qr <= l || r <= ql) return;
+    if (ql <= l && r <= qr) {
+      apply_add_node(u, r - l, x);
+      return;
+    }
+    push(u, l, r);
+    int mid = (l + r) >> 1;
+    update_add(u << 1, l, mid, ql, qr, x);
+    update_add(u << 1 | 1, mid, r, ql, qr, x);
+    pull(u);
+  }
+
+  void update_assign(int u, int l, int r, int ql, int qr, long long x) {
+    if (qr <= l || r <= ql) return;
+    if (ql <= l && r <= qr) {
+      apply_assign_node(u, r - l, x);
+      return;
+    }
+    push(u, l, r);
+    int mid = (l + r) >> 1;
+    update_assign(u << 1, l, mid, ql, qr, x);
+    update_assign(u << 1 | 1, mid, r, ql, qr, x);
+    pull(u);
+  }
+
+  long long query_sum(int u, int l, int r, int ql, int qr) {
+    if (qr <= l || r <= ql) return 0;
+    if (ql <= l && r <= qr) return sum_[u];
+    push(u, l, r);
+    int mid = (l + r) >> 1;
+    return query_sum(u << 1, l, mid, ql, qr) +
+           query_sum(u << 1 | 1, mid, r, ql, qr);
+  }
+
+  long long query_min(int u, int l, int r, int ql, int qr) {
+    if (qr <= l || r <= ql) return INF;
+    if (ql <= l && r <= qr) return min1_[u];
+    push(u, l, r);
+    int mid = (l + r) >> 1;
+    return std::min(query_min(u << 1, l, mid, ql, qr),
+                    query_min(u << 1 | 1, mid, r, ql, qr));
+  }
+
+  long long query_max(int u, int l, int r, int ql, int qr) {
+    if (qr <= l || r <= ql) return -INF;
+    if (ql <= l && r <= qr) return max1_[u];
+    push(u, l, r);
+    int mid = (l + r) >> 1;
+    return std::max(query_max(u << 1, l, mid, ql, qr),
+                    query_max(u << 1 | 1, mid, r, ql, qr));
+  }
+
+public:
+  SegTreeBeats() = default;
+  explicit SegTreeBeats(int n) { build(n); }
+  explicit SegTreeBeats(const std::vector<long long> &v) { build(v); }
+
+  void build(int n, long long val = 0) {
+    assert(n >= 0);
+    init_arrays(n);
+    if (n > 0) build_val(1, 0, n_, val);
+  }
+
+  void build(const std::vector<long long> &v) {
+    init_arrays((int)v.size());
+    if (n_ > 0) build_vec(1, 0, n_, v);
+  }
+
+  int size() const { return n_; }
+
+  void range_chmin(int l, int r, long long x) {
+    assert(0 <= l && l <= r && r <= n_);
+    if (l < r) update_chmin(1, 0, n_, l, r, x);
+  }
+
+  void range_chmax(int l, int r, long long x) {
+    assert(0 <= l && l <= r && r <= n_);
+    if (l < r) update_chmax(1, 0, n_, l, r, x);
+  }
+
+  void range_add(int l, int r, long long x) {
+    assert(0 <= l && l <= r && r <= n_);
+    if (l < r && x != 0) update_add(1, 0, n_, l, r, x);
+  }
+
+  void range_update(int l, int r, long long x) {
+    assert(0 <= l && l <= r && r <= n_);
+    if (l < r) update_assign(1, 0, n_, l, r, x);
+  }
+
+  void set(int p, long long x) {
+    assert(0 <= p && p < n_);
+    update_assign(1, 0, n_, p, p + 1, x);
+  }
+
+  long long range_sum(int l, int r) {
+    assert(0 <= l && l <= r && r <= n_);
+    if (l == r) return 0;
+    return query_sum(1, 0, n_, l, r);
+  }
+
+  long long range_min(int l, int r) {
+    assert(0 <= l && l <= r && r <= n_);
+    if (l == r) return INF;
+    return query_min(1, 0, n_, l, r);
+  }
+
+  long long range_max(int l, int r) {
+    assert(0 <= l && l <= r && r <= n_);
+    if (l == r) return -INF;
+    return query_max(1, 0, n_, l, r);
+  }
+
+  long long get(int p) {
+    assert(0 <= p && p < n_);
+    return query_sum(1, 0, n_, p, p + 1);
+  }
+
+  long long all_sum() const { return n_ == 0 ? 0 : sum_[1]; }
+  long long all_min() const { return n_ == 0 ? INF : min1_[1]; }
+  long long all_max() const { return n_ == 0 ? -INF : max1_[1]; }
+};
+```
+
+</details>
+
+---
+
+#### SqrtTree (O(1) クエリ・O(√N) 点更新モノイド木)
+ACL `segtree` と同一の `template <class S, S (*op)(S, S), S (*e)()>` で任意のモノイド演算（非可換可・冪等性不要）を扱い、**構築 $O(N \log \log N)$・区間取得 $O(1)$・1 点更新 $O(\sqrt{N})$** を両立するデータ構造です。クエリ回数が更新回数に対して非常に多いケースに適しています（内部実装は `private:` に隠蔽されています）。
+- **ファイル**: `mylib/SqrtTree.hpp`
+- **計算量**:
+  - 構築 (`build`): $O(N \log \log N)$
+  - 区間積 (`prod` / `all_prod`)・1 点取得 (`get`): **$O(1)$**
+  - 1 点更新 (`set`): **$O(\sqrt{N})$**
+
+```cpp
+#include "mylib/SqrtTree.hpp"
+
+long long op_add(long long a, long long b) { return a + b; }
+long long e_zero() { return 0LL; }
+
+vector<long long> a = {1, 2, 3, 4, 5};
+SqrtTree<long long, op_add, e_zero> st(a);
+
+long long s1 = st.prod(1, 4); // 9 (O(1))
+st.set(2, 10);                // O(√N)
+long long s2 = st.prod(1, 4); // 16 (O(1))
+```
+
+<details>
+<summary><b>ソースコードを展開 (SqrtTree.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+template <class S, S (*op)(S, S), S (*e)()> struct SqrtTree {
+private:
+  struct Impl {
+    int n_ = 0;
+    int lg_ = 0;
+    int between_offset_ = 0;
+    bool with_index_ = false;
+    std::vector<S> v_;
+    std::vector<int> layers_;
+    std::vector<int> on_layer_;
+    std::vector<std::vector<S>> pref_;
+    std::vector<std::vector<S>> suf_;
+    std::vector<std::vector<S>> between_;
+    std::vector<Impl> index_;
+
+    static int msb(unsigned int x) { return 31 - __builtin_clz(x); }
+
+    void build_block(int layer, int l, int r) {
+      pref_[layer][l] = v_[l];
+      for (int i = l + 1; i < r; ++i) {
+        pref_[layer][i] = op(pref_[layer][i - 1], v_[i]);
+      }
+      suf_[layer][r - 1] = v_[r - 1];
+      for (int i = r - 2; i >= l; --i) {
+        suf_[layer][i] = op(v_[i], suf_[layer][i + 1]);
+      }
+    }
+
+    void build_between(int layer, int l_bound, int r_bound, int b_sz_log,
+                       int b_cnt_log) {
+      int b_sz = 1 << b_sz_log;
+      int b_cnt = ((r_bound - l_bound - 1) >> b_sz_log) + 1;
+      int idx = layer - between_offset_;
+      for (int i = 0; i < b_cnt; ++i) {
+        S ans = suf_[layer][l_bound + (i << b_sz_log)];
+        between_[idx][l_bound + (i << b_cnt_log) + i] = ans;
+        for (int j = i + 1; j < b_cnt; ++j) {
+          ans = op(ans, suf_[layer][l_bound + (j << b_sz_log)]);
+          between_[idx][l_bound + (i << b_cnt_log) + j] = ans;
+        }
+      }
+      (void)b_sz;
+    }
+
+    void build(const std::vector<S> &v, bool with_index) {
+      v_ = v;
+      n_ = (int)v_.size();
+      with_index_ = with_index;
+      layers_.clear();
+      on_layer_.clear();
+      pref_.clear();
+      suf_.clear();
+      between_.clear();
+      index_.clear();
+
+      if (n_ <= 2) {
+        lg_ = (n_ <= 1 ? 0 : 1);
+        return;
+      }
+
+      lg_ = 0;
+      while ((1 << lg_) < n_) ++lg_;
+      on_layer_.assign(lg_, -1);
+
+      int cur_lg = lg_;
+      while (cur_lg > 1) {
+        int layer_idx = (int)layers_.size();
+        layers_.push_back(cur_lg);
+        int b_sz_log = (cur_lg + 1) >> 1;
+        for (int k = b_sz_log; k < cur_lg; ++k) {
+          on_layer_[k] = layer_idx;
+        }
+        cur_lg = b_sz_log;
+      }
+
+      between_offset_ = with_index_ ? 1 : 0;
+      int num_layers = (int)layers_.size();
+      pref_.assign(num_layers, std::vector<S>(n_, e()));
+      suf_.assign(num_layers, std::vector<S>(n_, e()));
+      between_.resize(num_layers - between_offset_);
+
+      for (int layer = 0; layer < num_layers; ++layer) {
+        int layer_lg = layers_[layer];
+        int b_sz_log = (layer_lg + 1) >> 1;
+        int b_cnt_log = layer_lg - b_sz_log;
+        int super_sz = 1 << layer_lg;
+        int b_sz = 1 << b_sz_log;
+
+        if (!(layer == 0 && with_index_)) {
+          int padded = (((n_ - 1) >> layer_lg) + 1) << layer_lg;
+          between_[layer - between_offset_].assign(padded, e());
+        }
+
+        for (int l_bound = 0; l_bound < n_; l_bound += super_sz) {
+          int r_bound = std::min(l_bound + super_sz, n_);
+          for (int bl = l_bound; bl < r_bound; bl += b_sz) {
+            int br = std::min(bl + b_sz, r_bound);
+            build_block(layer, bl, br);
+          }
+          if (layer == 0 && with_index_) {
+            int b_cnt = ((r_bound - l_bound - 1) >> b_sz_log) + 1;
+            std::vector<S> blk(b_cnt);
+            for (int i = 0; i < b_cnt; ++i) {
+              blk[i] = suf_[0][l_bound + (i << b_sz_log)];
+            }
+            index_.resize(1);
+            index_[0].build(blk, false);
+          } else {
+            build_between(layer, l_bound, r_bound, b_sz_log, b_cnt_log);
+          }
+        }
+      }
+    }
+
+    void update(int p, const S &x) {
+      v_[p] = x;
+      int num_layers = (int)layers_.size();
+      for (int layer = 0; layer < num_layers; ++layer) {
+        int layer_lg = layers_[layer];
+        int b_sz_log = (layer_lg + 1) >> 1;
+        int b_cnt_log = layer_lg - b_sz_log;
+        int super_sz = 1 << layer_lg;
+        int b_sz = 1 << b_sz_log;
+
+        int l_bound = (p >> layer_lg) << layer_lg;
+        int r_bound = std::min(l_bound + super_sz, n_);
+        int blk_idx = (p - l_bound) >> b_sz_log;
+        int bl = l_bound + (blk_idx << b_sz_log);
+        int br = std::min(bl + b_sz, r_bound);
+        build_block(layer, bl, br);
+
+        if (layer == 0 && with_index_) {
+          index_[0].update(blk_idx, suf_[0][bl]);
+        } else {
+          build_between(layer, l_bound, r_bound, b_sz_log, b_cnt_log);
+        }
+      }
+    }
+
+    S query_inclusive(int l, int r) const {
+      if (l == r) return v_[l];
+      if (l + 1 == r) return op(v_[l], v_[r]);
+      int layer = on_layer_[msb(static_cast<unsigned int>(l ^ r))];
+      int layer_lg = layers_[layer];
+      int b_sz_log = (layer_lg + 1) >> 1;
+      int b_cnt_log = layer_lg - b_sz_log;
+      int l_bound = (l >> layer_lg) << layer_lg;
+      int l_block = ((l - l_bound) >> b_sz_log) + 1;
+      int r_block = ((r - l_bound) >> b_sz_log) - 1;
+      S ans = suf_[layer][l];
+      if (l_block <= r_block) {
+        S mid = (layer == 0 && with_index_)
+                    ? index_[0].query_inclusive(l_block, r_block)
+                    : between_[layer - between_offset_]
+                              [l_bound + (l_block << b_cnt_log) + r_block];
+        ans = op(ans, mid);
+      }
+      return op(ans, pref_[layer][r]);
+    }
+  };
+
+  Impl impl_;
+
+public:
+  SqrtTree() = default;
+  explicit SqrtTree(int n) { build(n); }
+  explicit SqrtTree(const std::vector<S> &v) { build(v); }
+
+  void build(int n) {
+    assert(n >= 0);
+    impl_.build(std::vector<S>(n, e()), true);
+  }
+
+  void build(const std::vector<S> &v) { impl_.build(v, true); }
+
+  int size() const { return impl_.n_; }
+
+  S get(int p) const {
+    assert(0 <= p && p < impl_.n_);
+    return impl_.v_[p];
+  }
+
+  void set(int p, S x) {
+    assert(0 <= p && p < impl_.n_);
+    impl_.update(p, x);
+  }
+
+  S prod(int l, int r) const {
+    assert(0 <= l && l <= r && r <= impl_.n_);
+    if (l == r) return e();
+    return impl_.query_inclusive(l, r - 1);
+  }
+
+  S all_prod() const { return prod(0, impl_.n_); }
+};
+```
+
+</details>
+
+---
+
 ### 2. 文字列 (Strings)
 
 #### DoubleRollingHash (安全なダブルローリングハッシュ・点更新対応)
@@ -5407,6 +9834,847 @@ struct Trie {
         return true;
     }
     return false;
+  }
+};
+```
+
+</details>
+
+---
+
+#### Manacher (最長回文半径・部分回文 $O(1)$ 判定)
+文字列および `vector<T>`（センチネル値不要）に対し、各中心の最長回文半径（奇数長・偶数長の両方）を線形で求めます。構築後の任意区間 `[l, r)` の回文判定 `is_palindrome(l, r)` を $O(1)$ で行えるほか、回文総数や各始点/終点における最長回文長も取得できます。
+- **ファイル**: `mylib/Manacher.hpp`
+- **計算量**: 構築 $O(N)$、任意区間回文判定 $O(1)$、`count_palindromes` / `longest_palindrome` / `max_len_starting_at` / `max_len_ending_at` $O(N)$
+
+```cpp
+#include "mylib/Manacher.hpp"
+
+Manacher man("abacaba");
+bool ok = man.is_palindrome(0, 7);       // true
+auto [l, r] = man.longest_palindrome();  // {0, 7}
+long long total = man.count_palindromes();
+auto start_max = man.max_len_starting_at();
+```
+
+<details>
+<summary><b>ソースコードを展開 (Manacher.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Manacher {
+private:
+  int n_ = 0;
+  std::vector<int> rad_;
+
+  template <typename Seq> void build_impl(const Seq &s) {
+    n_ = (int)s.size();
+    int m = 2 * n_ + 1;
+    rad_.assign(m, 0);
+    auto eq = [&](int p, int q) -> bool {
+      if ((p & 1) != (q & 1)) return false;
+      if ((p & 1) == 0) return true;
+      return s[p >> 1] == s[q >> 1];
+    };
+    int i = 0, j = 0;
+    while (i < m) {
+      while (i - j >= 0 && i + j < m && eq(i - j, i + j)) ++j;
+      rad_[i] = j - 1;
+      int k = 1;
+      while (i - k >= 0 && k + rad_[i - k] < j - 1) {
+        rad_[i + k] = rad_[i - k];
+        ++k;
+      }
+      i += k;
+      j -= k;
+      if (j < 0) j = 0;
+    }
+  }
+
+public:
+  Manacher() = default;
+  explicit Manacher(const std::string &s) { build(s); }
+  template <typename T> explicit Manacher(const std::vector<T> &v) { build(v); }
+
+  void build(const std::string &s) { build_impl(s); }
+  template <typename T> void build(const std::vector<T> &v) { build_impl(v); }
+
+  int size() const { return n_; }
+
+  bool is_palindrome(int l, int r) const {
+    assert(0 <= l && l <= r && r <= n_);
+    return rad_[l + r] >= r - l;
+  }
+
+  // Returns k >= 1 such that longest odd palindrome centered at i has length 2k - 1
+  int odd_radius(int i) const {
+    assert(0 <= i && i < n_);
+    return (rad_[2 * i + 1] + 1) / 2;
+  }
+
+  // Returns k >= 0 such that longest even palindrome centered between i-1 and i has length 2k
+  int even_radius(int i) const {
+    assert(0 <= i && i <= n_);
+    return rad_[2 * i] / 2;
+  }
+
+  // Longest odd palindrome centered at i as half-open [l, r)
+  std::pair<int, int> odd_range(int i) const {
+    int k = odd_radius(i);
+    return {i - k + 1, i + k};
+  }
+
+  // Longest even palindrome centered between i-1 and i as half-open [l, r)
+  std::pair<int, int> even_range(int i) const {
+    int k = even_radius(i);
+    return {i - k, i + k};
+  }
+
+  // Longest palindrome as half-open [l, r)
+  std::pair<int, int> longest_palindrome() const {
+    if (n_ == 0) return {0, 0};
+    int best_c = 1;
+    for (int c = 0; c <= 2 * n_; ++c) {
+      if (rad_[c] > rad_[best_c]) best_c = c;
+    }
+    int l = (best_c - rad_[best_c]) / 2;
+    return {l, l + rad_[best_c]};
+  }
+
+  // Total number of non-empty palindromic substrings
+  long long count_palindromes() const {
+    long long ans = 0;
+    for (int c = 1; c < 2 * n_; ++c) {
+      ans += (rad_[c] + 1) / 2;
+    }
+    return ans;
+  }
+
+  // res[i] = max length of a palindrome starting at index i
+  std::vector<int> max_len_starting_at() const {
+    std::vector<int> res(n_, n_ > 0 ? 1 : 0);
+    for (int c = 1; c < 2 * n_; ++c) {
+      if (rad_[c] <= 0) continue;
+      int l = (c - rad_[c]) / 2;
+      if (rad_[c] > res[l]) res[l] = rad_[c];
+    }
+    for (int i = 1; i < n_; ++i) {
+      if (res[i - 1] - 2 > res[i]) res[i] = res[i - 1] - 2;
+    }
+    return res;
+  }
+
+  // res[i] = max length of a palindrome ending at index i (inclusive)
+  std::vector<int> max_len_ending_at() const {
+    std::vector<int> res(n_, n_ > 0 ? 1 : 0);
+    for (int c = 1; c < 2 * n_; ++c) {
+      if (rad_[c] <= 0) continue;
+      int r = (c + rad_[c]) / 2 - 1;
+      if (rad_[c] > res[r]) res[r] = rad_[c];
+    }
+    for (int i = n_ - 2; i >= 0; --i) {
+      if (res[i + 1] - 2 > res[i]) res[i] = res[i + 1] - 2;
+    }
+    return res;
+  }
+};
+```
+
+</details>
+
+---
+
+#### SuffixAutomaton / MapSuffixAutomaton (接尾辞オートマトン・SAM)
+文字列や汎用列 `vector<T>` の全部分文字列を DAG として保持する接尾辞オートマトンです。異なる部分文字列数のオンライン取得、パターン存在判定・出現回数・初回出現位置、2文字列の最長共通部分文字列 (LCS)、辞書順 $k$ 番目部分文字列、Suffix Link Tree（本質的に逆向き文字列の Suffix Tree と同型）を提供します。`Trie` / `MapTrie` と同じく、用途に合わせて 2 種類を使い分けられます（内部状態やキャッシュはどちらも `private:` に隠蔽されています）。
+
+- **`SuffixAutomaton<SIGMA = 26, BASE = 'a'>`**: 固定長配列 (`std::array<int, SIGMA>`) を使う高速版。デフォルトで英小文字 (`'a'`〜`'z'`) を $O(1)$ 遷移・構築 $O(N)$ で処理します（`SuffixAutomaton<26, 'A'>` や `SuffixAutomaton<10, '0'>` 等も可）。
+- **`MapSuffixAutomaton<T = char>`**: `std::map<T, int>` を使う汎用版。任意の文字種混在 `std::string` や整数列 `std::vector<int>` に対応します。
+
+- **ファイル**: `mylib/SuffixAutomaton.hpp`
+- **計算量**:
+  - 構築 (`extend`): 固定配列版 $O(N)$（クローン時はサイズ $|\Sigma|$ コピー）、`Map` 版 $O(N \log |\Sigma|)$
+  - `distinct_substrings`: $O(1)$
+  - `contains` / `first_occurrence` / `count_occurrences`: 固定配列版 $O(|P|)$ / `Map` 版 $O(|P| \log |\Sigma|)$（初回 `count_occurrences` / `state_occ` 時に内部キャッシュを $O(N)$ で構築）
+  - `longest_common_substring(t)`: 固定配列版 $O(|t|)$ / `Map` 版 $O(|t| \log |\Sigma|)$
+  - `kth_distinct_substring(k)`: 前計算 $O(N |\Sigma|)$ / クエリ $O(|\text{ans}|)$（`Map` 版は $O(|\text{ans}| \log |\Sigma|)$）
+
+```cpp
+#include "mylib/SuffixAutomaton.hpp"
+
+// 1. 英小文字高速版 (std::array<int, 26>)
+SuffixAutomaton sam("ababa");
+long long kinds = sam.distinct_substrings();                // 9
+long long cnt = sam.count_occurrences("aba");               // 2
+int pos = sam.first_occurrence("ba");                       // 1
+auto [len, p1, p2] = sam.longest_common_substring("babab"); // {4, 1, 0}
+std::string kth = sam.kth_distinct_substring(3);            // "aba"
+
+// 2. 汎用 std::map 版 (文字種不問 / 数列 vector<T> も可)
+MapSuffixAutomaton<int> msam(std::vector<int>{10, -5, 10, -5, 20});
+long long vcnt = msam.count_occurrences(std::vector<int>{10, -5}); // 2
+```
+
+<details>
+<summary><b>ソースコードを展開 (SuffixAutomaton.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <map>
+#include <string>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+template <int SIGMA = 26, char BASE = 'a'> struct SuffixAutomaton {
+  static_assert(SIGMA > 0);
+
+private:
+  struct State {
+    int len = 0;
+    int link = -1;
+    int first_pos = -1;
+    bool is_clone = false;
+    std::array<int, SIGMA> next;
+    State() { next.fill(-1); }
+  };
+
+  int last_ = 0;
+  long long n_ = 0;
+  long long distinct_ = 0;
+  std::vector<State> st_;
+
+  mutable bool occ_ready_ = false;
+  mutable bool topo_ready_ = false;
+  mutable bool sub_ready_ = false;
+  mutable std::vector<int> topo_cache_;
+  mutable std::vector<long long> occ_cache_;
+  mutable std::vector<long long> sub_dp_;
+
+  static int to_idx(char c) {
+    return static_cast<int>(static_cast<unsigned char>(c)) -
+           static_cast<int>(static_cast<unsigned char>(BASE));
+  }
+
+  void invalidate_caches() {
+    occ_ready_ = false;
+    topo_ready_ = false;
+    sub_ready_ = false;
+  }
+
+  void build_topo() const {
+    if (topo_ready_) return;
+    int sz = (int)st_.size();
+    int max_len = 0;
+    for (int i = 0; i < sz; ++i) {
+      if (st_[i].len > max_len) max_len = st_[i].len;
+    }
+    std::vector<int> cnt(max_len + 1, 0);
+    for (int i = 0; i < sz; ++i) ++cnt[st_[i].len];
+    for (int i = 1; i <= max_len; ++i) cnt[i] += cnt[i - 1];
+    topo_cache_.resize(sz);
+    for (int i = sz - 1; i >= 0; --i) {
+      topo_cache_[--cnt[st_[i].len]] = i;
+    }
+    topo_ready_ = true;
+  }
+
+  void build_occ() const {
+    if (occ_ready_) return;
+    build_topo();
+    int sz = (int)st_.size();
+    occ_cache_.assign(sz, 0);
+    for (int i = 1; i < sz; ++i) {
+      if (!st_[i].is_clone) occ_cache_[i] = 1;
+    }
+    for (int i = sz - 1; i >= 1; --i) {
+      int v = topo_cache_[i];
+      if (st_[v].link >= 0) occ_cache_[st_[v].link] += occ_cache_[v];
+    }
+    occ_ready_ = true;
+  }
+
+  void build_sub_dp() const {
+    if (sub_ready_) return;
+    build_topo();
+    int sz = (int)st_.size();
+    sub_dp_.assign(sz, 1);
+    for (int i = sz - 1; i >= 0; --i) {
+      int v = topo_cache_[i];
+      for (int c = 0; c < SIGMA; ++c) {
+        int to = st_[v].next[c];
+        if (to != -1) sub_dp_[v] += sub_dp_[to];
+      }
+    }
+    sub_ready_ = true;
+  }
+
+  std::pair<int, int> walk(const std::string &p) const {
+    int v = 0;
+    int len = 0;
+    for (char ch : p) {
+      int c = to_idx(ch);
+      if (c < 0 || c >= SIGMA) return {-1, len};
+      int nxt = st_[v].next[c];
+      if (nxt == -1) return {-1, len};
+      v = nxt;
+      ++len;
+    }
+    return {v, len};
+  }
+
+public:
+  SuffixAutomaton() { clear(); }
+
+  explicit SuffixAutomaton(const std::string &s) {
+    clear();
+    reserve((int)s.size());
+    extend(s);
+  }
+
+  void clear() {
+    st_.clear();
+    st_.emplace_back();
+    st_[0].is_clone = true;
+    last_ = 0;
+    n_ = 0;
+    distinct_ = 0;
+    invalidate_caches();
+  }
+
+  void reserve(int n) {
+    if (n > 0) st_.reserve(2ULL * n + 2);
+  }
+
+  int extend(char ch) {
+    int c = to_idx(ch);
+    assert(0 <= c && c < SIGMA);
+
+    int cur = (int)st_.size();
+    st_.emplace_back();
+    st_[cur].len = st_[last_].len + 1;
+    st_[cur].first_pos = (int)n_;
+    ++n_;
+
+    int p = last_;
+    while (p != -1 && st_[p].next[c] == -1) {
+      st_[p].next[c] = cur;
+      p = st_[p].link;
+    }
+
+    if (p == -1) {
+      st_[cur].link = 0;
+    } else {
+      int q = st_[p].next[c];
+      if (st_[p].len + 1 == st_[q].len) {
+        st_[cur].link = q;
+      } else {
+        State cloned = st_[q];
+        cloned.len = st_[p].len + 1;
+        cloned.is_clone = true;
+        int clone = (int)st_.size();
+        st_.push_back(std::move(cloned));
+        while (p != -1 && st_[p].next[c] == q) {
+          st_[p].next[c] = clone;
+          p = st_[p].link;
+        }
+        st_[q].link = clone;
+        st_[cur].link = clone;
+      }
+    }
+
+    distinct_ += st_[cur].len - st_[st_[cur].link].len;
+    last_ = cur;
+    invalidate_caches();
+    return cur;
+  }
+
+  void extend(const std::string &s) {
+    for (char c : s) extend(c);
+  }
+
+  long long length() const { return n_; }
+
+  int state_count() const { return (int)st_.size(); }
+
+  long long distinct_substrings() const { return distinct_; }
+
+  bool contains(const std::string &p) const { return walk(p).first != -1; }
+
+  long long count_occurrences(const std::string &p) const {
+    auto [v, len] = walk(p);
+    if (v == -1) return 0;
+    if (len == 0) return n_ + 1;
+    build_occ();
+    return occ_cache_[v];
+  }
+
+  int first_occurrence(const std::string &p) const {
+    auto [v, len] = walk(p);
+    if (v == -1) return -1;
+    if (len == 0) return 0;
+    return st_[v].first_pos - len + 1;
+  }
+
+  std::tuple<int, int, int> longest_common_substring(const std::string &t) const {
+    int v = 0;
+    int l = 0;
+    int best_len = 0;
+    int best_state = 0;
+    int best_other_end = -1;
+    int m = (int)t.size();
+    for (int idx = 0; idx < m; ++idx) {
+      int c = to_idx(t[idx]);
+      if (c < 0 || c >= SIGMA) {
+        v = 0;
+        l = 0;
+        continue;
+      }
+      while (v != 0 && st_[v].next[c] == -1) {
+        v = st_[v].link;
+        l = st_[v].len;
+      }
+      if (st_[v].next[c] != -1) {
+        v = st_[v].next[c];
+        ++l;
+      }
+      if (l > best_len) {
+        best_len = l;
+        best_state = v;
+        best_other_end = idx;
+      }
+    }
+    if (best_len == 0) return {0, 0, 0};
+    return {best_len, st_[best_state].first_pos - best_len + 1,
+            best_other_end - best_len + 1};
+  }
+
+  std::string kth_distinct_substring(long long k) const {
+    assert(1 <= k && k <= distinct_);
+    build_sub_dp();
+    std::string res;
+    int v = 0;
+    while (k > 0) {
+      for (int c = 0; c < SIGMA; ++c) {
+        int to = st_[v].next[c];
+        if (to == -1) continue;
+        if (k <= sub_dp_[to]) {
+          res.push_back(static_cast<char>(
+              static_cast<unsigned char>(BASE) + c));
+          --k;
+          v = to;
+          break;
+        }
+        k -= sub_dp_[to];
+      }
+    }
+    return res;
+  }
+
+  std::vector<std::vector<int>> suffix_link_tree() const {
+    int sz = (int)st_.size();
+    std::vector<std::vector<int>> g(sz);
+    for (int i = 1; i < sz; ++i) {
+      g[st_[i].link].push_back(i);
+    }
+    return g;
+  }
+
+  const std::vector<int> &topo_order() const {
+    build_topo();
+    return topo_cache_;
+  }
+
+  int state_len(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    return st_[v].len;
+  }
+
+  int state_min_len(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    if (v == 0) return 0;
+    return st_[st_[v].link].len + 1;
+  }
+
+  int state_link(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    return st_[v].link;
+  }
+
+  long long state_occ(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    build_occ();
+    return occ_cache_[v];
+  }
+
+  int state_first_pos(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    return st_[v].first_pos;
+  }
+
+  int state_next(int v, char ch) const {
+    assert(0 <= v && v < (int)st_.size());
+    int c = to_idx(ch);
+    if (c < 0 || c >= SIGMA) return -1;
+    return st_[v].next[c];
+  }
+
+  const std::array<int, SIGMA> &state_transitions(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    return st_[v].next;
+  }
+};
+
+template <typename T = char> struct MapSuffixAutomaton {
+private:
+  struct State {
+    int len = 0;
+    int link = -1;
+    int first_pos = -1;
+    bool is_clone = false;
+    std::map<T, int> next;
+  };
+
+  int last_ = 0;
+  long long n_ = 0;
+  long long distinct_ = 0;
+  std::vector<State> st_;
+
+  mutable bool occ_ready_ = false;
+  mutable bool topo_ready_ = false;
+  mutable bool sub_ready_ = false;
+  mutable std::vector<int> topo_cache_;
+  mutable std::vector<long long> occ_cache_;
+  mutable std::vector<long long> sub_dp_;
+
+  void invalidate_caches() {
+    occ_ready_ = false;
+    topo_ready_ = false;
+    sub_ready_ = false;
+  }
+
+  void build_topo() const {
+    if (topo_ready_) return;
+    int sz = (int)st_.size();
+    int max_len = 0;
+    for (int i = 0; i < sz; ++i) {
+      if (st_[i].len > max_len) max_len = st_[i].len;
+    }
+    std::vector<int> cnt(max_len + 1, 0);
+    for (int i = 0; i < sz; ++i) ++cnt[st_[i].len];
+    for (int i = 1; i <= max_len; ++i) cnt[i] += cnt[i - 1];
+    topo_cache_.resize(sz);
+    for (int i = sz - 1; i >= 0; --i) {
+      topo_cache_[--cnt[st_[i].len]] = i;
+    }
+    topo_ready_ = true;
+  }
+
+  void build_occ() const {
+    if (occ_ready_) return;
+    build_topo();
+    int sz = (int)st_.size();
+    occ_cache_.assign(sz, 0);
+    for (int i = 1; i < sz; ++i) {
+      if (!st_[i].is_clone) occ_cache_[i] = 1;
+    }
+    for (int i = sz - 1; i >= 1; --i) {
+      int v = topo_cache_[i];
+      if (st_[v].link >= 0) occ_cache_[st_[v].link] += occ_cache_[v];
+    }
+    occ_ready_ = true;
+  }
+
+  void build_sub_dp() const {
+    if (sub_ready_) return;
+    build_topo();
+    int sz = (int)st_.size();
+    sub_dp_.assign(sz, 1);
+    for (int i = sz - 1; i >= 0; --i) {
+      int v = topo_cache_[i];
+      for (const auto &[ch, to] : st_[v].next) {
+        (void)ch;
+        sub_dp_[v] += sub_dp_[to];
+      }
+    }
+    sub_ready_ = true;
+  }
+
+  template <typename Iter> std::pair<int, int> walk(Iter first, Iter last) const {
+    int v = 0;
+    int len = 0;
+    for (auto it = first; it != last; ++it) {
+      auto nxt = st_[v].next.find(*it);
+      if (nxt == st_[v].next.end()) return {-1, len};
+      v = nxt->second;
+      ++len;
+    }
+    return {v, len};
+  }
+
+public:
+  MapSuffixAutomaton() { clear(); }
+
+  template <typename U = T, std::enable_if_t<std::is_same_v<U, char>, int> = 0>
+  explicit MapSuffixAutomaton(const std::string &s) {
+    clear();
+    reserve((int)s.size());
+    extend(s);
+  }
+
+  explicit MapSuffixAutomaton(const std::vector<T> &v) {
+    clear();
+    reserve((int)v.size());
+    extend(v);
+  }
+
+  template <typename Iter> MapSuffixAutomaton(Iter first, Iter last) {
+    clear();
+    extend(first, last);
+  }
+
+  void clear() {
+    st_.clear();
+    st_.push_back(State{0, -1, -1, true, {}});
+    last_ = 0;
+    n_ = 0;
+    distinct_ = 0;
+    invalidate_caches();
+  }
+
+  void reserve(int n) {
+    if (n > 0) st_.reserve(2ULL * n + 2);
+  }
+
+  int extend(const T &c) {
+    int cur = (int)st_.size();
+    st_.push_back(State{st_[last_].len + 1, -1, (int)n_, false, {}});
+    ++n_;
+
+    int p = last_;
+    while (p != -1 && st_[p].next.find(c) == st_[p].next.end()) {
+      st_[p].next[c] = cur;
+      p = st_[p].link;
+    }
+
+    if (p == -1) {
+      st_[cur].link = 0;
+    } else {
+      int q = st_[p].next[c];
+      if (st_[p].len + 1 == st_[q].len) {
+        st_[cur].link = q;
+      } else {
+        State cloned = st_[q];
+        cloned.len = st_[p].len + 1;
+        cloned.is_clone = true;
+        int clone = (int)st_.size();
+        st_.push_back(std::move(cloned));
+        while (p != -1) {
+          auto it = st_[p].next.find(c);
+          if (it == st_[p].next.end() || it->second != q) break;
+          it->second = clone;
+          p = st_[p].link;
+        }
+        st_[q].link = clone;
+        st_[cur].link = clone;
+      }
+    }
+
+    distinct_ += st_[cur].len - st_[st_[cur].link].len;
+    last_ = cur;
+    invalidate_caches();
+    return cur;
+  }
+
+  template <typename U = T, std::enable_if_t<std::is_same_v<U, char>, int> = 0>
+  void extend(const std::string &s) {
+    for (char c : s) extend(c);
+  }
+
+  void extend(const std::vector<T> &v) {
+    for (const T &x : v) extend(x);
+  }
+
+  template <typename Iter> void extend(Iter first, Iter last) {
+    for (auto it = first; it != last; ++it) extend(*it);
+  }
+
+  long long length() const { return n_; }
+
+  int state_count() const { return (int)st_.size(); }
+
+  long long distinct_substrings() const { return distinct_; }
+
+  template <typename Iter> bool contains(Iter first, Iter last) const {
+    return walk(first, last).first != -1;
+  }
+
+  template <typename U = T, std::enable_if_t<std::is_same_v<U, char>, int> = 0>
+  bool contains(const std::string &p) const {
+    return contains(p.begin(), p.end());
+  }
+
+  bool contains(const std::vector<T> &p) const {
+    return contains(p.begin(), p.end());
+  }
+
+  template <typename Iter> long long count_occurrences(Iter first, Iter last) const {
+    auto [v, len] = walk(first, last);
+    if (v == -1) return 0;
+    if (len == 0) return n_ + 1;
+    build_occ();
+    return occ_cache_[v];
+  }
+
+  template <typename U = T, std::enable_if_t<std::is_same_v<U, char>, int> = 0>
+  long long count_occurrences(const std::string &p) const {
+    return count_occurrences(p.begin(), p.end());
+  }
+
+  long long count_occurrences(const std::vector<T> &p) const {
+    return count_occurrences(p.begin(), p.end());
+  }
+
+  template <typename Iter> int first_occurrence(Iter first, Iter last) const {
+    auto [v, len] = walk(first, last);
+    if (v == -1) return -1;
+    if (len == 0) return 0;
+    return st_[v].first_pos - len + 1;
+  }
+
+  template <typename U = T, std::enable_if_t<std::is_same_v<U, char>, int> = 0>
+  int first_occurrence(const std::string &p) const {
+    return first_occurrence(p.begin(), p.end());
+  }
+
+  int first_occurrence(const std::vector<T> &p) const {
+    return first_occurrence(p.begin(), p.end());
+  }
+
+  template <typename Iter>
+  std::tuple<int, int, int> longest_common_substring(Iter first, Iter last) const {
+    int v = 0;
+    int l = 0;
+    int best_len = 0;
+    int best_state = 0;
+    int best_other_end = -1;
+    int idx = 0;
+    for (auto it = first; it != last; ++it, ++idx) {
+      const T &c = *it;
+      while (v != 0 && st_[v].next.find(c) == st_[v].next.end()) {
+        v = st_[v].link;
+        l = st_[v].len;
+      }
+      auto nxt = st_[v].next.find(c);
+      if (nxt != st_[v].next.end()) {
+        v = nxt->second;
+        ++l;
+      }
+      if (l > best_len) {
+        best_len = l;
+        best_state = v;
+        best_other_end = idx;
+      }
+    }
+    if (best_len == 0) return {0, 0, 0};
+    return {best_len, st_[best_state].first_pos - best_len + 1,
+            best_other_end - best_len + 1};
+  }
+
+  template <typename U = T, std::enable_if_t<std::is_same_v<U, char>, int> = 0>
+  std::tuple<int, int, int> longest_common_substring(const std::string &t) const {
+    return longest_common_substring(t.begin(), t.end());
+  }
+
+  std::tuple<int, int, int> longest_common_substring(const std::vector<T> &t) const {
+    return longest_common_substring(t.begin(), t.end());
+  }
+
+  std::vector<T> kth_distinct_substring_vec(long long k) const {
+    assert(1 <= k && k <= distinct_);
+    build_sub_dp();
+    std::vector<T> res;
+    int v = 0;
+    while (k > 0) {
+      for (const auto &[ch, to] : st_[v].next) {
+        if (k <= sub_dp_[to]) {
+          res.push_back(ch);
+          --k;
+          v = to;
+          break;
+        }
+        k -= sub_dp_[to];
+      }
+    }
+    return res;
+  }
+
+  template <typename U = T, std::enable_if_t<std::is_same_v<U, char>, int> = 0>
+  std::string kth_distinct_substring(long long k) const {
+    std::vector<char> vec = kth_distinct_substring_vec(k);
+    return std::string(vec.begin(), vec.end());
+  }
+
+  std::vector<std::vector<int>> suffix_link_tree() const {
+    int sz = (int)st_.size();
+    std::vector<std::vector<int>> g(sz);
+    for (int i = 1; i < sz; ++i) {
+      g[st_[i].link].push_back(i);
+    }
+    return g;
+  }
+
+  const std::vector<int> &topo_order() const {
+    build_topo();
+    return topo_cache_;
+  }
+
+  int state_len(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    return st_[v].len;
+  }
+
+  int state_min_len(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    if (v == 0) return 0;
+    return st_[st_[v].link].len + 1;
+  }
+
+  int state_link(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    return st_[v].link;
+  }
+
+  long long state_occ(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    build_occ();
+    return occ_cache_[v];
+  }
+
+  int state_first_pos(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    return st_[v].first_pos;
+  }
+
+  int state_next(int v, const T &c) const {
+    assert(0 <= v && v < (int)st_.size());
+    auto it = st_[v].next.find(c);
+    return it == st_[v].next.end() ? -1 : it->second;
+  }
+
+  const std::map<T, int> &state_transitions(int v) const {
+    assert(0 <= v && v < (int)st_.size());
+    return st_[v].next;
   }
 };
 ```
@@ -8840,36 +14108,750 @@ private:
 </details>
 ---
 
+#### TreeMo (木上のMo's・静的パス上頂点/辺クエリ)
+木上の静的オフラインパスクエリ（パス $u$–$v$ 上の頂点や辺に対する色の種類数・頻度・mex 等）を処理する Mo's Algorithm です。内部で非再帰 DFS による入出オイラーツアー（長さ $2N$）と HLD ベースの LCA を構築し、トグル管理や LCA の一時追加・除外をすべて自動処理するため、通常の `MosAlgorithm` と同様に `add` / `del` / `out` を渡すだけで使えます（内部構造・配列は `private:` に隠蔽されています）。
+- **ファイル**: `mylib/TreeMo.hpp`
+- **計算量**:
+  - 構築 (`build`): $O(N)$（非再帰 DFS のため深いパスグラフでも安全）
+  - LCA (`lca`): $O(\log N)$
+  - 実行 (`run_vertex` / `run_edge`): 全体 $O(N \sqrt{Q} \times \text{1回伸縮コスト})$
+
+```cpp
+#include "mylib/TreeMo.hpp"
+
+TreeMo tmo(n);
+for (int i = 0; i < n - 1; ++i) {
+  int eid = tmo.add_edge(u[i], v[i]); // 0-indexed edge id
+}
+tmo.build(0);
+for (auto [u, v] : queries) tmo.add_query(u, v);
+
+// 1. パス上の頂点クエリ (add(v), del(v), out(q_id))
+tmo.run_vertex(
+    [&](int v) { /* 頂点 v を追加 */ },
+    [&](int v) { /* 頂点 v を削除 */ },
+    [&](int q_id) { /* ans[q_id] を記録 */ });
+
+// 2. パス上の辺クエリ (add(edge_id), del(edge_id), out(q_id))
+tmo.run_edge(
+    [&](int eid) { /* 辺 eid を追加 */ },
+    [&](int eid) { /* 辺 eid を削除 */ },
+    [&](int q_id) { /* ans[q_id] を記録 */ });
+```
+
+<details>
+<summary><b>ソースコードを展開 (TreeMo.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <cmath>
+#include <utility>
+#include <vector>
+
+struct TreeMo {
+private:
+  struct Edge {
+    int to, id;
+  };
+  struct RawQuery {
+    int u, v;
+  };
+  struct MoQuery {
+    int l, r, extra, id;
+  };
+
+  int n_ = 0;
+  int edge_cnt_ = 0;
+  int root_ = 0;
+  int bucket_size_ = -1;
+  bool built_ = false;
+  std::vector<std::vector<Edge>> adj_;
+  std::vector<int> parent_, depth_, sz_, heavy_, head_, parent_edge_, in_, out_,
+      tour_;
+  std::vector<RawQuery> queries_;
+
+  template <typename Toggle, typename Out>
+  void run_impl(std::vector<MoQuery> &mq, const Toggle &toggle, const Out &out) {
+    int q = (int)mq.size();
+    if (q == 0) return;
+
+    int tour_len = 2 * n_;
+    int bs = bucket_size_;
+    if (bs <= 0) {
+      bs = std::max(1, (int)(tour_len / std::max(1.0, std::sqrt(q * 2.0 / 3.0))));
+    }
+
+    std::sort(mq.begin(), mq.end(), [&](const MoQuery &a, const MoQuery &b) {
+      int ab = a.l / bs, bb = b.l / bs;
+      if (ab != bb) return ab < bb;
+      return (ab & 1) ? (a.r > b.r) : (a.r < b.r);
+    });
+
+    int cur_l = 0, cur_r = 0;
+    for (const auto &qry : mq) {
+      while (cur_l > qry.l) toggle(tour_[--cur_l]);
+      while (cur_r < qry.r) toggle(tour_[cur_r++]);
+      while (cur_l < qry.l) toggle(tour_[cur_l++]);
+      while (cur_r > qry.r) toggle(tour_[--cur_r]);
+      if (qry.extra != -1) toggle(qry.extra);
+      out(qry.id);
+      if (qry.extra != -1) toggle(qry.extra);
+    }
+  }
+
+public:
+  TreeMo() = default;
+
+  explicit TreeMo(int n, int bucket_size = -1)
+      : n_(n), bucket_size_(bucket_size) {
+    assert(n >= 0);
+    adj_.resize(n);
+  }
+
+  int add_edge(int u, int v) {
+    assert(0 <= u && u < n_);
+    assert(0 <= v && v < n_);
+    assert(u != v);
+    int id = edge_cnt_++;
+    adj_[u].push_back({v, id});
+    adj_[v].push_back({u, id});
+    built_ = false;
+    return id;
+  }
+
+  void build(int root = 0) {
+    if (n_ == 0) {
+      built_ = true;
+      return;
+    }
+    assert(0 <= root && root < n_);
+    assert(edge_cnt_ == n_ - 1);
+    root_ = root;
+
+    parent_.assign(n_, -1);
+    depth_.assign(n_, 0);
+    parent_edge_.assign(n_, -1);
+    sz_.assign(n_, 1);
+    heavy_.assign(n_, -1);
+    head_.assign(n_, root_);
+    in_.assign(n_, 0);
+    out_.assign(n_, 0);
+    tour_.assign(2 * n_, 0);
+
+    std::vector<int> order;
+    order.reserve(n_);
+    std::vector<int> st;
+    st.reserve(n_);
+    st.push_back(root_);
+    while (!st.empty()) {
+      int u = st.back();
+      st.pop_back();
+      order.push_back(u);
+      for (const auto &e : adj_[u]) {
+        if (e.to == parent_[u]) continue;
+        parent_[e.to] = u;
+        depth_[e.to] = depth_[u] + 1;
+        parent_edge_[e.to] = e.id;
+        st.push_back(e.to);
+      }
+    }
+    assert((int)order.size() == n_);
+
+    for (int i = n_ - 1; i >= 1; --i) {
+      int u = order[i];
+      int p = parent_[u];
+      sz_[p] += sz_[u];
+      if (heavy_[p] == -1 || sz_[u] > sz_[heavy_[p]]) {
+        heavy_[p] = u;
+      }
+    }
+
+    int timer = 0;
+    st.push_back(root_);
+    while (!st.empty()) {
+      int x = st.back();
+      st.pop_back();
+      if (x >= 0) {
+        int u = x;
+        head_[u] =
+            (u == root_ || u != heavy_[parent_[u]]) ? u : head_[parent_[u]];
+        in_[u] = timer;
+        tour_[timer++] = u;
+        st.push_back(~u);
+        for (const auto &e : adj_[u]) {
+          if (e.to != parent_[u] && e.to != heavy_[u]) st.push_back(e.to);
+        }
+        if (heavy_[u] != -1) st.push_back(heavy_[u]);
+      } else {
+        int u = ~x;
+        out_[u] = timer;
+        tour_[timer++] = u;
+      }
+    }
+    built_ = true;
+  }
+
+  int size() const { return n_; }
+
+  int lca(int u, int v) const {
+    assert(built_);
+    assert(0 <= u && u < n_);
+    assert(0 <= v && v < n_);
+    while (head_[u] != head_[v]) {
+      if (depth_[head_[u]] < depth_[head_[v]]) std::swap(u, v);
+      u = parent_[head_[u]];
+    }
+    return depth_[u] < depth_[v] ? u : v;
+  }
+
+  void add_query(int u, int v) {
+    assert(0 <= u && u < n_);
+    assert(0 <= v && v < n_);
+    queries_.push_back({u, v});
+  }
+
+  void clear_queries() { queries_.clear(); }
+
+  template <typename Add, typename Del, typename Out>
+  void run_vertex(const Add &add, const Del &del, const Out &out) {
+    assert(built_);
+    int q = (int)queries_.size();
+    if (q == 0) return;
+
+    std::vector<MoQuery> mq;
+    mq.reserve(q);
+    for (int id = 0; id < q; ++id) {
+      int u = queries_[id].u;
+      int v = queries_[id].v;
+      if (in_[u] > in_[v]) std::swap(u, v);
+      int w = lca(u, v);
+      if (w == u) {
+        mq.push_back({in_[u], in_[v] + 1, -1, id});
+      } else {
+        mq.push_back({out_[u], in_[v] + 1, w, id});
+      }
+    }
+
+    std::vector<unsigned char> used(n_, 0);
+    auto toggle = [&](int v) {
+      used[v] ^= 1;
+      if (used[v]) add(v);
+      else del(v);
+    };
+    run_impl(mq, toggle, out);
+  }
+
+  template <typename Add, typename Del, typename Out>
+  void run_edge(const Add &add, const Del &del, const Out &out) {
+    assert(built_);
+    int q = (int)queries_.size();
+    if (q == 0) return;
+
+    std::vector<MoQuery> mq;
+    mq.reserve(q);
+    for (int id = 0; id < q; ++id) {
+      int u = queries_[id].u;
+      int v = queries_[id].v;
+      if (in_[u] > in_[v]) std::swap(u, v);
+      int w = lca(u, v);
+      if (w == u) {
+        mq.push_back({in_[u] + 1, in_[v] + 1, -1, id});
+      } else {
+        mq.push_back({out_[u], in_[v] + 1, -1, id});
+      }
+    }
+
+    std::vector<unsigned char> used(n_, 0);
+    auto toggle = [&](int v) {
+      int eid = parent_edge_[v];
+      if (eid == -1) return;
+      used[v] ^= 1;
+      if (used[v]) add(eid);
+      else del(eid);
+    };
+    run_impl(mq, toggle, out);
+  }
+};
+```
+
+</details>
+
+---
+
+#### FunctionalGraph / MonoidFunctionalGraph (有向出次数1グラフ・サイクル分解・モノイド付きダブリング)
+全頂点の出次数が 1 の有向グラフ（Functional Graph）向けライブラリです。用途に応じて2種類を用意しています（どちらも内部配列・補助関数は `private:` に隠蔽されています）。
+
+1. **`FunctionalGraph`**（空間 $O(N)$・構築 $O(N)$ の軽量構造分解版）
+   - 非再帰トポロジカル剥ぎ取りでサイクルと木に分解し、サイクル一覧 `cycles()`、各頂点の `in_cycle`, `cycle_id`, `cycle_len`, `cycle_pos`, `cycle_entry`, `dist_to_cycle`, 逆木辺 `children(v)` を $O(N)$ で構築します。
+   - HLD レベル祖先により $10^{18}$ 手先への移動 `jump(v, k)` を空間 $O(N)$・時間 $O(\log N)$ で処理し、到達最短手数 `dist(u, v)`（到達不可なら `-1`）を $O(1)$ で取得します。
+2. **`MonoidFunctionalGraph<S, op, e>`**（モノイド集約付き遅延ダブリング版）
+   - ACL 互換の `template <class S, S (*op)(S, S), S (*e)()>` で、$k$ 回遷移（$k \le 10^{18}$）の行き先と経路モノイド積 `val[v] * val[f(v)] * ... * val[f^{k-1}(v)]` を `jump_prod(v, k)`（非可換 OK）で $O(\log k)$ 計算します。
+   - ダブリング上の二分探索 `max_steps(v, pred, max_k)`（例：スコア和が $X$ 未満である最大ステップ数）にも対応します。
+
+- **ファイル**: `mylib/FunctionalGraph.hpp`
+- **計算量**:
+  - `FunctionalGraph`: 構築・空間 $O(N)$、`jump` $O(\log N)$、`dist` $O(1)$
+  - `MonoidFunctionalGraph`: ダブリングテーブルは `k` / `max_k` に応じてオンデマンド拡張 ($O(N \log K)$)、`jump_prod` / `max_steps` $O(\log k)$
+
+```cpp
+#include "mylib/FunctionalGraph.hpp"
+
+// 1. 軽量版 FunctionalGraph (構造分解・dist・jump)
+vector<int> to = {1, 2, 0, 1, 3};
+FunctionalGraph fg(to);
+int dst = fg.jump(4, 1000000000000000000LL);
+int d   = fg.dist(4, 2); // 4 -> 3 -> 1 -> 2 なので 3
+
+// 2. モノイド版 MonoidFunctionalGraph (経路上の和やアフィン変換合成 + max_steps)
+long long op_add(long long a, long long b) { return a + b; }
+long long e_zero() { return 0LL; }
+vector<long long> val = {5, 10, 3, 2, 1};
+MonoidFunctionalGraph<long long, op_add, e_zero> mfg(to, val);
+auto [v_end, sum] = mfg.jump_prod(4, 5); // 4->3->1->2->0->1
+long long steps = mfg.max_steps(4, [&](long long s) { return s < 20; });
+```
+
+<details>
+<summary><b>ソースコードを展開 (FunctionalGraph.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <queue>
+#include <utility>
+#include <vector>
+
+struct FunctionalGraph {
+private:
+  int n_ = 0;
+  bool built_ = false;
+  std::vector<int> to_;
+  std::vector<int> cycle_id_;
+  std::vector<int> cycle_pos_;
+  std::vector<int> cycle_entry_;
+  std::vector<int> dist_to_cycle_;
+  std::vector<int> head_;
+  std::vector<int> tin_;
+  std::vector<int> tout_;
+  std::vector<int> euler_;
+  std::vector<unsigned char> in_cycle_;
+  std::vector<std::vector<int>> cycles_;
+  std::vector<std::vector<int>> children_;
+
+  int level_ancestor(int u, int k) const {
+    while (k > 0) {
+      int h = head_[u];
+      int d = dist_to_cycle_[u] - dist_to_cycle_[h];
+      if (k <= d) return euler_[tin_[u] - k];
+      k -= d + 1;
+      u = to_[h];
+    }
+    return u;
+  }
+
+public:
+  FunctionalGraph() = default;
+
+  explicit FunctionalGraph(int n) : n_(n), to_(n, -1) { assert(n >= 0); }
+
+  explicit FunctionalGraph(const std::vector<int> &to) { build(to); }
+
+  void set_edge(int u, int v) {
+    assert(0 <= u && u < n_);
+    assert(0 <= v && v < n_);
+    to_[u] = v;
+    built_ = false;
+  }
+
+  void build(const std::vector<int> &to) {
+    n_ = (int)to.size();
+    to_ = to;
+    build();
+  }
+
+  void build() {
+    cycles_.clear();
+    children_.assign(n_, {});
+    cycle_id_.assign(n_, -1);
+    cycle_pos_.assign(n_, -1);
+    cycle_entry_.assign(n_, -1);
+    dist_to_cycle_.assign(n_, 0);
+    in_cycle_.assign(n_, 0);
+    head_.assign(n_, 0);
+    tin_.assign(n_, 0);
+    tout_.assign(n_, 0);
+    euler_.assign(n_, 0);
+
+    if (n_ == 0) {
+      built_ = true;
+      return;
+    }
+
+    std::vector<int> indeg(n_, 0);
+    for (int u = 0; u < n_; ++u) {
+      assert(0 <= to_[u] && to_[u] < n_);
+      ++indeg[to_[u]];
+    }
+
+    std::queue<int> q;
+    for (int u = 0; u < n_; ++u) {
+      if (indeg[u] == 0) q.push(u);
+    }
+
+    std::vector<int> tree_order;
+    tree_order.reserve(n_);
+    while (!q.empty()) {
+      int u = q.front();
+      q.pop();
+      tree_order.push_back(u);
+      int p = to_[u];
+      if (--indeg[p] == 0) q.push(p);
+    }
+
+    for (int i = 0; i < n_; ++i) {
+      if (indeg[i] == 0) continue;
+      int cid = (int)cycles_.size();
+      std::vector<int> cyc;
+      int x = i;
+      while (indeg[x] > 0) {
+        indeg[x] = 0;
+        cyc.push_back(x);
+        x = to_[x];
+      }
+      int len = (int)cyc.size();
+      for (int pos = 0; pos < len; ++pos) {
+        int v = cyc[pos];
+        in_cycle_[v] = 1;
+        cycle_id_[v] = cid;
+        cycle_pos_[v] = pos;
+        cycle_entry_[v] = v;
+        dist_to_cycle_[v] = 0;
+      }
+      cycles_.push_back(std::move(cyc));
+    }
+
+    for (int u : tree_order) {
+      children_[to_[u]].push_back(u);
+    }
+    for (int i = (int)tree_order.size() - 1; i >= 0; --i) {
+      int u = tree_order[i];
+      int p = to_[u];
+      cycle_id_[u] = cycle_id_[p];
+      cycle_entry_[u] = cycle_entry_[p];
+      dist_to_cycle_[u] = dist_to_cycle_[p] + 1;
+    }
+
+    std::vector<int> sz(n_, 1), heavy(n_, -1);
+    for (int u : tree_order) {
+      int p = to_[u];
+      sz[p] += sz[u];
+      if (heavy[p] == -1 || sz[u] > sz[heavy[p]]) {
+        heavy[p] = u;
+      }
+    }
+
+    int timer = 0;
+    std::vector<int> st;
+    st.reserve(n_);
+    for (int r = 0; r < n_; ++r) {
+      if (!in_cycle_[r]) continue;
+      st.push_back(r);
+      while (!st.empty()) {
+        int x = st.back();
+        st.pop_back();
+        if (x >= 0) {
+          int u = x;
+          head_[u] = (u == r || u != heavy[to_[u]]) ? u : head_[to_[u]];
+          tin_[u] = timer;
+          euler_[timer++] = u;
+          st.push_back(~u);
+          for (int c : children_[u]) {
+            if (c != heavy[u]) st.push_back(c);
+          }
+          if (heavy[u] != -1) st.push_back(heavy[u]);
+        } else {
+          int u = ~x;
+          tout_[u] = timer;
+        }
+      }
+    }
+
+    built_ = true;
+  }
+
+  int size() const { return n_; }
+
+  int next(int v) const {
+    assert(0 <= v && v < n_);
+    return to_[v];
+  }
+
+  int jump(int v, long long k) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    assert(k >= 0);
+    if (k <= dist_to_cycle_[v]) return level_ancestor(v, (int)k);
+    k -= dist_to_cycle_[v];
+    int entry = cycle_entry_[v];
+    int len = (int)cycles_[cycle_id_[v]].size();
+    int pos = (cycle_pos_[entry] + (int)(k % len)) % len;
+    return cycles_[cycle_id_[v]][pos];
+  }
+
+  int dist(int u, int v) const {
+    assert(built_);
+    assert(0 <= u && u < n_);
+    assert(0 <= v && v < n_);
+    if (cycle_id_[u] != cycle_id_[v]) return -1;
+    if (!in_cycle_[v]) {
+      if (tin_[v] <= tin_[u] && tin_[u] < tout_[v]) {
+        return dist_to_cycle_[u] - dist_to_cycle_[v];
+      }
+      return -1;
+    }
+    int len = (int)cycles_[cycle_id_[u]].size();
+    int e_u = cycle_entry_[u];
+    int cyc_d = (cycle_pos_[v] - cycle_pos_[e_u] + len) % len;
+    return dist_to_cycle_[u] + cyc_d;
+  }
+
+  bool in_cycle(int v) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    return in_cycle_[v] != 0;
+  }
+
+  int cycle_id(int v) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    return cycle_id_[v];
+  }
+
+  int cycle_len(int v) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    return (int)cycles_[cycle_id_[v]].size();
+  }
+
+  int cycle_pos(int v) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    return cycle_pos_[v];
+  }
+
+  int cycle_entry(int v) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    return cycle_entry_[v];
+  }
+
+  int dist_to_cycle(int v) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    return dist_to_cycle_[v];
+  }
+
+  int cycle_count() const {
+    assert(built_);
+    return (int)cycles_.size();
+  }
+
+  const std::vector<std::vector<int>> &cycles() const {
+    assert(built_);
+    return cycles_;
+  }
+
+  const std::vector<int> &cycle(int cid) const {
+    assert(built_);
+    assert(0 <= cid && cid < (int)cycles_.size());
+    return cycles_[cid];
+  }
+
+  const std::vector<int> &children(int v) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    return children_[v];
+  }
+};
+
+template <class S, S (*op)(S, S), S (*e)()> struct MonoidFunctionalGraph {
+private:
+  int n_ = 0;
+  bool built_ = false;
+  std::vector<int> to_;
+  std::vector<S> val_;
+  mutable std::vector<std::vector<int>> nxt_;
+  mutable std::vector<std::vector<S>> agg_;
+
+  void ensure_levels(long long k) const {
+    if (k <= 0 || n_ == 0) return;
+    int need = 64 - __builtin_clzll(static_cast<unsigned long long>(k));
+    if (need <= (int)nxt_.size()) return;
+    int cur_sz = (int)nxt_.size();
+    nxt_.resize(need);
+    agg_.resize(need);
+    for (int d = cur_sz; d < need; ++d) {
+      nxt_[d].resize(n_);
+      agg_[d].resize(n_);
+      for (int v = 0; v < n_; ++v) {
+        int mid = nxt_[d - 1][v];
+        nxt_[d][v] = nxt_[d - 1][mid];
+        agg_[d][v] = op(agg_[d - 1][v], agg_[d - 1][mid]);
+      }
+    }
+  }
+
+public:
+  MonoidFunctionalGraph() = default;
+
+  explicit MonoidFunctionalGraph(int n)
+      : n_(n), to_(n, -1), val_(n, e()) {
+    assert(n >= 0);
+  }
+
+  MonoidFunctionalGraph(const std::vector<int> &to, const std::vector<S> &val,
+                        long long max_k = 0) {
+    build(to, val, max_k);
+  }
+
+  void set_edge(int u, int v, S w) {
+    assert(0 <= u && u < n_);
+    assert(0 <= v && v < n_);
+    to_[u] = v;
+    val_[u] = std::move(w);
+    built_ = false;
+  }
+
+  void build(const std::vector<int> &to, const std::vector<S> &val,
+             long long max_k = 0) {
+    assert(to.size() == val.size());
+    n_ = (int)to.size();
+    to_ = to;
+    val_ = val;
+    build(max_k);
+  }
+
+  void build(long long max_k = 0) {
+    assert(max_k >= 0);
+    nxt_.clear();
+    agg_.clear();
+    for (int u = 0; u < n_; ++u) {
+      assert(0 <= to_[u] && to_[u] < n_);
+    }
+    if (n_ > 0) {
+      nxt_.push_back(to_);
+      agg_.push_back(val_);
+    }
+    built_ = true;
+    ensure_levels(max_k);
+  }
+
+  int size() const { return n_; }
+
+  int next(int v) const {
+    assert(0 <= v && v < n_);
+    return to_[v];
+  }
+
+  S value(int v) const {
+    assert(0 <= v && v < n_);
+    return val_[v];
+  }
+
+  std::pair<int, S> jump_prod(int v, long long k) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    assert(k >= 0);
+    ensure_levels(k);
+    S acc = e();
+    int cur = v;
+    for (int d = 0; k > 0; ++d, k >>= 1) {
+      if (k & 1LL) {
+        acc = op(acc, agg_[d][cur]);
+        cur = nxt_[d][cur];
+      }
+    }
+    return {cur, acc};
+  }
+
+  int jump(int v, long long k) const { return jump_prod(v, k).first; }
+
+  S prod(int v, long long k) const { return jump_prod(v, k).second; }
+
+  template <typename Pred>
+  long long max_steps(int v, const Pred &pred,
+                      long long max_k = (1LL << 60)) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    assert(max_k >= 0);
+    assert(pred(e()));
+    if (max_k == 0) return 0;
+    ensure_levels(max_k);
+    S acc = e();
+    int cur = v;
+    long long steps = 0;
+    int top = std::min((int)nxt_.size() - 1, 62);
+    for (int d = top; d >= 0; --d) {
+      long long step = 1LL << d;
+      if (step > max_k - steps) continue;
+      S next_acc = op(acc, agg_[d][cur]);
+      if (pred(next_acc)) {
+        acc = std::move(next_acc);
+        cur = nxt_[d][cur];
+        steps += step;
+      }
+    }
+    return steps;
+  }
+};
+```
+
+</details>
+
+---
+
 ### 4. 数学・数論 (Math & Number Theory)
 
-#### NumberTheory (高速数論・素因数分解・CRT)
-$10^{18}$ までの巨大整数に対応する高度数論関数群です。
+#### NumberTheory (高速数論・素因数分解・CRT・一次不定方程式)
+$10^{18}$ までの巨大整数に対応する高度数論関数群です（`NumberTheory::` 名前空間に属します）。
 - **ファイル**: `mylib/NumberTheory.hpp`
-- **含まれる関数**:
-  - `extgcd(a, b, x, y)`: 拡張ユークリッド互除法 ($ax + by = \gcd(a, b)$)
-  - `modinv(a, m)`: $\gcd(a, m) = 1$ のときのモジュラ逆元
-  - `crt(r, m)`: 中国剰余定理 ($x \equiv r_i \pmod{m_i}$)
-  - `miller_rabin(n)`: ミラー・ラビン素数判定法 ($N \le 10^{18}$ を決定論的かつ高速に判定)
-  - `pollard_rho(n)`: ポラード・ロー素因数探索 ($O(N^{1/4})$)
-  - `factorize(n)`: 素因数分解 (`vector<pair<long long, int>>` を昇順で返す)
-  - `divisors(n)`: 正の約数列挙 (昇順ソート済みで返す)
+- **含まれる関数・構造体**:
+  - `NumberTheory::extgcd(a, b, x, y)`: 拡張ユークリッド互除法 ($ax + by = \gcd(a, b)$)
+  - `NumberTheory::mod_inv(a, m)`: $\gcd(a, m) = 1$ のときのモジュラ逆元
+  - `NumberTheory::crt(r, m)`: 中国剰余定理 ($x \equiv r_i \pmod{m_i}$)
+  - `NumberTheory::LinearDiophantine(a, b, c)`: 一次不定方程式 $ax + by = c$ の整数解（特解・一般解・範囲解カウント）
+  - `NumberTheory::is_prime(n)`: ミラー・ラビン素数判定法 ($N \le 10^{18}$ を決定論的かつ高速に判定)
+  - `NumberTheory::factorize(n)` / `factorize_pairs(n)`: ポラード・ロー素因数分解 ($O(N^{1/4})$)
+  - `NumberTheory::divisors(n)`: 正の約数列挙 (昇順ソート済みで返す)
+  - `NumberTheory::LinearSieve(N)`: 線形篩 (osa_k法) による高速素因数分解 ($O(\log x)$)
 
 ```cpp
 #include "mylib/NumberTheory.hpp"
 
 // 素数判定
-if (miller_rabin(n)) { /* 素数 */ }
+if (NumberTheory::is_prime(n)) { /* 素数 */ }
 
 // 素因数分解
-auto factors = factorize(120); // {{2, 3}, {3, 1}, {5, 1}}
+auto factors = NumberTheory::factorize_pairs(120); // {{2, 3}, {3, 1}, {5, 1}}
 
 // 約数列挙
-auto divs = divisors(120); // {1, 2, 3, 4, 5, 6, 8, 10, ...}
+auto divs = NumberTheory::divisors(120); // {1, 2, 3, 4, 5, 6, 8, 10, ...}
 
 // 中国剰余定理
 vector<long long> r = {2, 3};
 vector<long long> m = {3, 5};
-auto [rem, mod] = crt(r, m); // x = rem (mod lcm(m))
+auto [rem, mod] = NumberTheory::crt(r, m); // x = rem (mod lcm(m))
+
+// 一次不定方程式 a*x + b*y = 1
+NumberTheory::LinearDiophantine eq(a, b, 1);
+if (eq.has_sol) {
+    // 特解: (eq.x0, eq.y0), 一般解: x = eq.x0 + k*eq.dx, y = eq.y0 - k*eq.dy
+    eq.minimize_x_non_negative(); // x >= 0 かつ最小の解に調整
+    long long cnt = eq.count_solutions(x_min, x_max, y_min, y_max);
+}
 ```
 
 <details>
@@ -8882,6 +14864,7 @@ auto [rem, mod] = crt(r, m); // x = rem (mod lcm(m))
 #include <chrono>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <numeric>
 #include <random>
 #include <utility>
@@ -8895,6 +14878,7 @@ using namespace std;
 // - LinearSieve (osa_k法 / 線形篩による O(log x) 素因数分解テーブル)
 // - 中国剰余定理 (Extended CRT)
 // - 拡張ユークリッド互除法 (extgcd) / mod逆元 (mod_inv)
+// - LinearDiophantine (一次不定方程式 ax + by = c の特解・一般解・範囲解個数)
 namespace NumberTheory {
 
 // 2^64 未満の安全な剰余乗算 (a * b) % mod
@@ -8929,6 +14913,8 @@ inline long long extgcd(long long a, long long b, long long &x, long long &y) {
 
 // モジュラ逆元 (gcd(a, mod) == 1 を前提とする)
 inline long long mod_inv(long long a, long long mod) {
+  assert(mod >= 1);
+  a = (a % mod + mod) % mod;
   long long x, y;
   long long g = extgcd(a, mod, x, y);
   assert(g == 1);
@@ -9002,7 +14988,9 @@ inline uint64_t find_factor(uint64_t n) {
     uint64_t y = x;
     uint64_t d = 1;
 
-    auto f = [&](uint64_t v) { return (mul_mod(v, v, n) + c) % n; };
+    auto f = [&](uint64_t v) {
+      return (uint64_t)(((__uint128_t)mul_mod(v, v, n) + c) % n);
+    };
 
     while (d == 1) {
       x = f(x);
@@ -9167,14 +15155,247 @@ inline pair<long long, long long> crt(const vector<long long> &r,
     long long u1 = m1 / g;
     if ((r1 - r0) % g != 0)
       return {0, 0};
-    long long x = (r1 - r0) / g % u1 * im % u1;
-    r0 += x * m0;
-    m0 *= u1;
+    __int128 diff = ((__int128)r1 - (__int128)r0) / g % u1;
+    if (diff < 0)
+      diff += u1;
+    __int128 im_pos = ((__int128)im % u1 + u1) % u1;
+    __int128 x = diff * im_pos % u1;
+    __int128 next_m0 = (__int128)m0 * u1;
+    assert(next_m0 <= (__int128)numeric_limits<long long>::max());
+    __int128 next_r0 = (__int128)r0 + x * (__int128)m0;
+    r0 = (long long)(next_r0 % next_m0);
     if (r0 < 0)
-      r0 += m0;
+      r0 += (long long)next_m0;
+    m0 = (long long)next_m0;
   }
   return {r0, m0};
 }
+
+// 一次不定方程式 a*x + b*y = c の整数解を扱う構造体
+struct LinearDiophantine {
+  long long a, b, c;
+  long long g;
+  long long x0, y0; // 特解
+  long long dx, dy; // 一般解のステップ： x = x0 + k*dx, y = y0 - k*dy
+  bool has_sol;
+
+  static constexpr long long INF = 2e18; // 後方互換用定数
+
+  LinearDiophantine(long long a, long long b, long long c) : a(a), b(b), c(c) {
+    solve();
+  }
+
+  // 負の数も正しく扱う切り捨て除算 (floor(n / d))
+  long long floor_div(long long n, long long d) const {
+    return (long long)floor_div128((__int128)n, (__int128)d);
+  }
+
+  // 負の数も正しく扱う切り上げ除算 (ceil(n / d))
+  long long ceil_div(long long n, long long d) const {
+    return (long long)ceil_div128((__int128)n, (__int128)d);
+  }
+
+  // 解を k ステップ平行移動させる
+  void shift(long long k) {
+    x0 = (long long)((__int128)x0 + (__int128)k * (__int128)dx);
+    y0 = (long long)((__int128)y0 - (__int128)k * (__int128)dy);
+  }
+
+  // x >= 0 を満たす最小の x に現在の解 (x0, y0) を調整する
+  // 解が存在しない、または dx == 0 で不可能な場合は false / x0 >= 0 を返す
+  bool minimize_x_non_negative() {
+    if (!has_sol)
+      return false;
+    if (dx == 0)
+      return x0 >= 0;
+    __int128 dx128 = dx;
+    __int128 x128 = x0;
+    __int128 y128 = y0;
+    __int128 dy128 = dy;
+    __int128 step = dx128 < 0 ? -dx128 : dx128;
+    __int128 rem = (x128 % step + step) % step;
+    __int128 k = (rem - x128) / dx128;
+    x0 = (long long)(x128 + k * dx128);
+    y0 = (long long)(y128 - k * dy128);
+    return true;
+  }
+
+  // 指定範囲 x in [minx, maxx], y in [miny, maxy] に存在する解の個数を O(1) で数える
+  long long count_solutions(long long minx, long long maxx, long long miny,
+                            long long maxy) const {
+    if (!has_sol || minx > maxx || miny > maxy)
+      return 0;
+
+    if (dx == 0 && dy == 0) {
+      // a == 0 && b == 0 の場合
+      if (a == 0 && b == 0 && c == 0) {
+        __int128 cnt = ((__int128)maxx - (__int128)minx + 1) *
+                       ((__int128)maxy - (__int128)miny + 1);
+        return (long long)cnt;
+      }
+      if (x0 >= minx && x0 <= maxx && y0 >= miny && y0 <= maxy)
+        return 1;
+      return 0;
+    }
+
+    bool has_min = false, has_max = false;
+    __int128 k_min = 0, k_max = 0;
+    auto tighten_min = [&](__int128 v) {
+      if (!has_min || v > k_min) {
+        k_min = v;
+        has_min = true;
+      }
+    };
+    auto tighten_max = [&](__int128 v) {
+      if (!has_max || v < k_max) {
+        k_max = v;
+        has_max = true;
+      }
+    };
+
+    // x = x0 + k * dx からの制約
+    if (dx > 0) {
+      tighten_min(ceil_div128((__int128)minx - (__int128)x0, (__int128)dx));
+      tighten_max(floor_div128((__int128)maxx - (__int128)x0, (__int128)dx));
+    } else if (dx < 0) {
+      tighten_min(ceil_div128((__int128)maxx - (__int128)x0, (__int128)dx));
+      tighten_max(floor_div128((__int128)minx - (__int128)x0, (__int128)dx));
+    } else { // dx == 0 (b == 0)
+      if (x0 < minx || x0 > maxx)
+        return 0;
+    }
+
+    // y = y0 - k * dy からの制約
+    if (dy > 0) {
+      tighten_min(ceil_div128((__int128)y0 - (__int128)maxy, (__int128)dy));
+      tighten_max(floor_div128((__int128)y0 - (__int128)miny, (__int128)dy));
+    } else if (dy < 0) {
+      tighten_min(ceil_div128((__int128)y0 - (__int128)miny, (__int128)dy));
+      tighten_max(floor_div128((__int128)y0 - (__int128)maxy, (__int128)dy));
+    } else { // dy == 0 (a == 0)
+      if (y0 < miny || y0 > maxy)
+        return 0;
+    }
+
+    if (k_min > k_max)
+      return 0;
+    return (long long)(k_max - k_min + 1);
+  }
+
+private:
+  __int128 floor_div128(__int128 n, __int128 d) const {
+    assert(d != 0);
+    __int128 res = n / d;
+    __int128 rem = n % d;
+    if (rem != 0 && ((n < 0) ^ (d < 0))) {
+      res--;
+    }
+    return res;
+  }
+
+  __int128 ceil_div128(__int128 n, __int128 d) const {
+    assert(d != 0);
+    __int128 res = n / d;
+    __int128 rem = n % d;
+    if (rem != 0 && !((n < 0) ^ (d < 0))) {
+      res++;
+    }
+    return res;
+  }
+
+  __int128 extGCD128(__int128 a, __int128 b, __int128 &x, __int128 &y) {
+    if (b == 0) {
+      x = 1;
+      y = 0;
+      return a;
+    }
+    __int128 x1, y1;
+    __int128 d = extGCD128(b, a % b, x1, y1);
+    x = y1;
+    y = x1 - y1 * (a / b);
+    return d;
+  }
+
+  void solve() {
+    if (a == 0 && b == 0) {
+      if (c == 0) {
+        has_sol = true;
+        x0 = 0;
+        y0 = 0;
+        g = 0;
+        dx = 0;
+        dy = 0;
+      } else {
+        has_sol = false;
+        x0 = 0;
+        y0 = 0;
+        g = 0;
+        dx = 0;
+        dy = 0;
+      }
+      return;
+    }
+    __int128 ua = a < 0 ? -(__int128)a : (__int128)a;
+    __int128 ub = b < 0 ? -(__int128)b : (__int128)b;
+    __int128 x, y;
+    __int128 g128 = extGCD128(ua, ub, x, y);
+    g = (long long)g128;
+    if ((__int128)c % g128 != 0) {
+      has_sol = false;
+      x0 = 0;
+      y0 = 0;
+      dx = 0;
+      dy = 0;
+      return;
+    }
+    has_sol = true;
+    if (a < 0)
+      x = -x;
+    if (b < 0)
+      y = -y;
+
+    __int128 dx128 = (__int128)b / g128;
+    __int128 dy128 = (__int128)a / g128;
+    __int128 mult = (__int128)c / g128;
+
+    __int128 x_sol = 0, y_sol = 0;
+    if (dx128 != 0) {
+      __int128 step = dx128 < 0 ? -dx128 : dx128;
+      x_sol = ((x % step) * (mult % step)) % step;
+      if (x_sol < 0)
+        x_sol += step;
+      y_sol = ((__int128)c - (__int128)a * x_sol) / (__int128)b;
+      constexpr __int128 ll_max = numeric_limits<long long>::max();
+      constexpr __int128 ll_min = numeric_limits<long long>::min();
+      auto fits_ll = [&](__int128 xv, __int128 yv) {
+        return xv >= ll_min && xv <= ll_max && yv >= ll_min && yv <= ll_max;
+      };
+      if (!fits_ll(x_sol, y_sol)) {
+        __int128 x_alt = x_sol - step;
+        __int128 y_alt = ((__int128)c - (__int128)a * x_alt) / (__int128)b;
+        if (fits_ll(x_alt, y_alt)) {
+          x_sol = x_alt;
+          y_sol = y_alt;
+        } else {
+          x_alt = x_sol + step;
+          y_alt = ((__int128)c - (__int128)a * x_alt) / (__int128)b;
+          if (fits_ll(x_alt, y_alt)) {
+            x_sol = x_alt;
+            y_sol = y_alt;
+          }
+        }
+      }
+    } else {
+      x_sol = (__int128)c / (__int128)a;
+      y_sol = 0;
+    }
+
+    x0 = (long long)x_sol;
+    y0 = (long long)y_sol;
+    dx = (long long)dx128;
+    dy = (long long)dy128;
+  }
+};
 
 } // namespace NumberTheory
 ```
@@ -9846,197 +16067,6 @@ template <class mint> struct BiCoef {
     if (n == 0 && r == 0)
       return 1;
     return C(n + r - 1, r);
-  }
-};
-```
-
-</details>
-
----
-
-#### LinearDiophantine (一次不定方程式)
-一次不定方程式 $ax + by = c$ の整数解の存在判定、特解の算出、一般解ステップの計算、および変数の有界区間内における解の個数カウントや目的関数の最小化を行います。
-- **ファイル**: `mylib/LinearDiophantine.hpp`
-- **計算量**: $O(\log(\min(a, b)))$
-
-```cpp
-#include "mylib/LinearDiophantine.hpp"
-
-LinearDiophantine ld(a, b, c); // a*x + b*y = c
-if (ld.has_sol) {
-    long long x0 = ld.x0; // 特解
-    long long y0 = ld.y0;
-    // x = x0 + k * ld.dx,  y = y0 - k * ld.dy
-    long long cnt = ld.count_solutions(x_min, x_max, y_min, y_max);
-    auto [opt_x, opt_y] = ld.minimize_x_non_negative(); // x >= 0 かつ最小の解
-}
-```
-
-<details>
-<summary><b>ソースコードを展開 (LinearDiophantine.hpp)</b></summary>
-
-```cpp
-#pragma once
-#include <bits/stdc++.h>
-
-using namespace std;
-
-// 一次不定方程式 a*x + b*y = c の整数解を扱う構造体
-struct LinearDiophantine {
-  long long a, b, c;
-  long long g;
-  long long x0, y0; // 特解
-  long long dx, dy; // 一般解のステップ： x = x0 + k*dx, y = y0 - k*dy
-  bool has_sol;
-
-  static constexpr long long INF = 2e18; // 安全な無限大定数 (double精度落ちを防止)
-
-  LinearDiophantine(long long a, long long b, long long c) : a(a), b(b), c(c) {
-    solve();
-  }
-
-  // 負の数も正しく扱う切り捨て除算 (floor(n / d))
-  long long floor_div(long long n, long long d) const {
-    assert(d != 0);
-    long long res = n / d;
-    long long rem = n % d;
-    if (rem != 0 && ((n < 0) ^ (d < 0))) {
-      res--;
-    }
-    return res;
-  }
-
-  // 負の数も正しく扱う切り上げ除算 (ceil(n / d))
-  long long ceil_div(long long n, long long d) const {
-    assert(d != 0);
-    long long res = n / d;
-    long long rem = n % d;
-    if (rem != 0 && !((n < 0) ^ (d < 0))) {
-      res++;
-    }
-    return res;
-  }
-
-  // 解を k ステップ平行移動させる
-  void shift(long long k) {
-    x0 += k * dx;
-    y0 -= k * dy;
-  }
-
-  // x >= 0 を満たす最小の x に現在の解 (x0, y0) を調整する
-  // 解が存在しない、または dx == 0 で不可能な場合は false / x0 >= 0 を返す
-  bool minimize_x_non_negative() {
-    if (!has_sol)
-      return false;
-    if (dx == 0)
-      return x0 >= 0;
-    long long step = abs(dx);
-    long long rem = (x0 % step + step) % step;
-    long long k = (rem - x0) / dx;
-    shift(k);
-    return true;
-  }
-
-  // 指定範囲 x in [minx, maxx], y in [miny, maxy] に存在する解の個数を O(1) で数える
-  long long count_solutions(long long minx, long long maxx, long long miny,
-                            long long maxy) const {
-    if (!has_sol || minx > maxx || miny > maxy)
-      return 0;
-
-    if (dx == 0 && dy == 0) {
-      // a == 0 && b == 0 の場合
-      if (a == 0 && b == 0 && c == 0) {
-        return (maxx - minx + 1) * (maxy - miny + 1);
-      }
-      if (x0 >= minx && x0 <= maxx && y0 >= miny && y0 <= maxy)
-        return 1;
-      return 0;
-    }
-
-    long long k_min = -INF;
-    long long k_max = INF;
-
-    // x = x0 + k * dx からの制約
-    if (dx > 0) {
-      k_min = max(k_min, ceil_div(minx - x0, dx));
-      k_max = min(k_max, floor_div(maxx - x0, dx));
-    } else if (dx < 0) {
-      k_min = max(k_min, ceil_div(maxx - x0, dx));
-      k_max = min(k_max, floor_div(minx - x0, dx));
-    } else { // dx == 0 (b == 0)
-      if (x0 < minx || x0 > maxx)
-        return 0;
-    }
-
-    // y = y0 - k * dy からの制約
-    if (dy > 0) {
-      k_min = max(k_min, ceil_div(y0 - maxy, dy));
-      k_max = min(k_max, floor_div(y0 - miny, dy));
-    } else if (dy < 0) {
-      k_min = max(k_min, ceil_div(y0 - miny, dy));
-      k_max = min(k_max, floor_div(y0 - maxy, dy));
-    } else { // dy == 0 (a == 0)
-      if (y0 < miny || y0 > maxy)
-        return 0;
-    }
-
-    if (k_min > k_max)
-      return 0;
-    return k_max - k_min + 1;
-  }
-
-private:
-  long long extGCD(long long a, long long b, long long &x, long long &y) {
-    if (b == 0) {
-      x = 1;
-      y = 0;
-      return a;
-    }
-    long long x1, y1;
-    long long d = extGCD(b, a % b, x1, y1);
-    x = y1;
-    y = x1 - y1 * (a / b);
-    return d;
-  }
-
-  void solve() {
-    if (a == 0 && b == 0) {
-      if (c == 0) {
-        has_sol = true;
-        x0 = 0;
-        y0 = 0;
-        g = 0;
-        dx = 0;
-        dy = 0;
-      } else {
-        has_sol = false;
-        x0 = 0;
-        y0 = 0;
-        g = 0;
-        dx = 0;
-        dy = 0;
-      }
-      return;
-    }
-    long long x, y;
-    g = extGCD(abs(a), abs(b), x, y);
-    if (c % g != 0) {
-      has_sol = false;
-      x0 = 0;
-      y0 = 0;
-      dx = 0;
-      dy = 0;
-      return;
-    }
-    has_sol = true;
-    if (a < 0)
-      x = -x;
-    if (b < 0)
-      y = -y;
-    x0 = x * (c / g);
-    y0 = y * (c / g);
-    dx = b / g;
-    dy = a / g;
   }
 };
 ```
@@ -11092,21 +17122,29 @@ inline auto golden_section_search_max_int(Int1 low, Int2 high, F f) {
 #include "BellmanFord.hpp"
 #include "BiCoef.hpp"
 #include "BIT2D.hpp"
+#include "CHT.hpp"
 #include "CoordinateCompression.hpp"
 #include "DifferenceConstraints.hpp"
 #include "Dijkstra.hpp"
 #include "DisjointSparseTable.hpp"
 #include "DoubleRollingHash.hpp"
 #include "DynamicSegTree.hpp"
+#include "DynamicSegTree2D.hpp"
 #include "DynamicStringTreap.hpp"
 #include "EulerTour.hpp"
+#include "FunctionalGraph.hpp"
 #include "Geometry.hpp"
 #include "GoldenSectionSearch.hpp"
 #include "IntervalSet.hpp"
+#include "LazyDynamicSegTree.hpp"
+#include "LazyDynamicSegTree2D.hpp"
+#include "LazyPersistentSegTree.hpp"
+#include "LazyPersistentSegTree2D.hpp"
 #include "LazySqrtDecomposition.hpp"
-#include "LinearDiophantine.hpp"
 #include "LowestCommonAncestor.hpp"
+#include "Manacher.hpp"
 #include "Matrix.hpp"
+#include "MergeSortTree.hpp"
 #include "MergeTechnique.hpp"
 #include "MosAlgorithm.hpp"
 #include "MultiDimensionalCumulativeSum.hpp"
@@ -11114,17 +17152,23 @@ inline auto golden_section_search_max_int(Int1 low, Int2 high, F f) {
 #include "OrderStatisticSet.hpp"
 #include "OsakSieve.hpp"
 #include "PersistentSegTree.hpp"
+#include "PersistentSegTree2D.hpp"
 #include "Prime.hpp"
 #include "Rerooting.hpp"
 #include "SegTree2D.hpp"
+#include "SegTreeBeats.hpp"
 #include "SparseTable.hpp"
 #include "SqrtDecomposition.hpp"
+#include "SqrtTree.hpp"
+#include "SuffixAutomaton.hpp"
 #include "TernarySearch.hpp"
 #include "TopologicalSort.hpp"
 #include "TreeDiameter.hpp"
+#include "TreeMo.hpp"
 #include "Trie.hpp"
 #include "TwoPointers.hpp"
 #include "UnionFind.hpp"
+#include "WaveletMatrix.hpp"
 #include "WeightedUnionFind.hpp"
 #include "ZeroOneBFS.hpp"
 #include "ZobristHash.hpp"

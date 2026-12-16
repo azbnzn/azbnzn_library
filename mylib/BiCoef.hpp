@@ -5,8 +5,10 @@ using namespace std;
 
 // 順列・組合せを計算するライブラリ
 template <class mint> struct BiCoef {
+private:
   vector<mint> fact_, inv_fact_;
 
+public:
   // デフォルトコンストラクタ
   BiCoef() {}
 
