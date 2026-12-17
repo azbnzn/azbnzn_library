@@ -13,6 +13,7 @@
 #include "DynamicSegTree2D.hpp"
 #include "DynamicStringTreap.hpp"
 #include "EulerTour.hpp"
+#include "FPS.hpp"
 #include "FunctionalGraph.hpp"
 #include "Geometry.hpp"
 #include "GoldenSectionSearch.hpp"
