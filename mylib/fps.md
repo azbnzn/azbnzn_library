@@ -15,6 +15,9 @@ using Poly = FPS<mint>;
 ```
 
 - `FPS<mint>` は `std::vector<mint>` を `public` 継承しているため、`Poly f(N);`, `Poly f = {1, 2, 3};`, `f.size()`, `f[i]` など `vector` の操作がそのまま使えます。
+- **係数の対応**:
+  - `f[i]` が **$x^i$ の係数** を表します（`f[0]` が定数項、`f[1]` が $x$ の係数、…）。
+  - `vector<mint> vec` を渡して `Poly f(vec);` とすると、`vec[i]` がそのまま $x^i$ の係数（$f(x) = \sum_{i=0}^{\text{vec.size()}-1} \text{vec}[i]\, x^i$）になります（例: `{1, 2, 3}` → $1 + 2x + 3x^2$）。
 - **mod の自動判定**:
   - **NTT-friendly な静的 `modint`**（`998244353`, `167772161`, `469762049`, `754974721`, `1004535809`）: 自前 Radix-4 NTT ＋ DFT 再利用 Newton 法で最速動作します。
   - **任意 mod / 動的 `modint`**（`1000000007` や `atcoder::modint`）: 3-mod NTT (`167772161`, `469762049`, `754974721`) ＋ Garner 法へ自動フォールバックします（途中 `set_mod()` で mod を切り替えても逆元テーブルは自動追従します）。
