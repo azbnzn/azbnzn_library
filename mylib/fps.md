@@ -23,20 +23,21 @@ using Poly = FPS<mint>;
   - **任意 mod / 動的 `modint`**（`1000000007` や `atcoder::modint`）: 3-mod NTT (`167772161`, `469762049`, `754974721`) ＋ Garner 法へ自動フォールバックします（途中 `set_mod()` で mod を切り替えても逆元テーブルは自動追従します）。
 - **疎 (Sparse) 自動高速化**:
   - `min(|f|, |g|) <= 60` の乗算は愚直 $O(|f||g|)$ へ自動分岐します。
-  - `inv` / `log` / `exp` / `pow` は、`64 <= deg <= 1,000,000` かつ非ゼロ項が $32$ 個以下のとき自動的に $O(\text{deg} \cdot K)$ の疎パスに分岐します。
+  - `inv` / `log` / `exp` / `pow` は、`64 <= n <= 1,000,000` かつ非ゼロ項が $32$ 個以下のとき自動的に $O(n K)$ の疎パスに分岐します。
 
 ---
 
 ## 2. 公開 API クイックリファレンス
 
-以下、出力長引数 `deg` を省略（`deg = -1`）すると **`this->size()`** が使われます。
+以下、出力長引数 `n` を省略（`n = -1`）すると **`this->size()`** が使われます。
+> **引数 `n` の意味**: `n` は最高次数ではなく **「先頭から何項（長さ `n`、すなわち $\bmod x^n$ の $x^0 \dots x^{n-1}$）まで求めるか」** を表します。たとえば $x^M$ の係数まで欲しいときは `n = M + 1` を渡します。
 
 ### 2.1 基本操作・シフト・演算子
 
 | メソッド / 演算子 | 意味・仕様 | 計算量 |
 | :--- | :--- | :--- |
 | `f.shrink()` | 末尾の `0` を削除（`pop_back`） | $O(\|f\|)$ |
-| `f.pre(sz)` | 先頭 `sz` 項（$x^0 \dots x^{\text{sz}-1}$）に切り詰め / `0` 埋め（`sz >= 0`） | $O(\text{sz})$ |
+| `f.pre(n)` | 先頭 `n` 項（$x^0 \dots x^{n-1}$）に切り詰め / `0` 埋め（`n >= 0`） | $O(n)$ |
 | `f.rev()` | 係数列を反転（`std::reverse` したコピー） | $O(\|f\|)$ |
 | `f.dot(g)` | Hadamard 積（`res[i] = f[i] * g[i]`、長さは $\min(\|f\|, \|g\|)$） | $O(\min(\|f\|, \|g\|))$ |
 | `f.eval(x)` | Horner 法による $f(x)$ の点評価 | $O(\|f\|)$ |
@@ -48,28 +49,28 @@ using Poly = FPS<mint>;
 
 ### 2.2 微積・級数変換
 
-| メソッド | 計算内容 ($\bmod x^{\text{deg}}$) | 前提条件・戻り値注意 | 計算量 |
+| メソッド | 計算内容 ($\bmod x^n$) | 前提条件・戻り値注意 | 計算量 |
 | :--- | :--- | :--- | :--- |
 | `f.diff()` | 微分 $f'(x)$ | 長さ $\le 1$ なら空 `{}` | $O(\|f\|)$ |
 | `f.integral()` | 不定積分 $\int_0^x f(t)\,dt$（定数項 `0`） | 空なら `{}` | $O(\|f\|)$ |
-| `f.inv(deg = -1)` | 逆元 $1 / f(x) \bmod x^{\text{deg}}$ | **$f_0 \neq 0$ 必須** | $O(\text{deg} \log \text{deg})$ |
-| `f.log(deg = -1)` | 対数 $\log f(x) \bmod x^{\text{deg}}$ | **$f_0 = 1$ 必須** | $O(\text{deg} \log \text{deg})$ |
-| `f.exp(deg = -1)` | 指数 $\exp f(x) \bmod x^{\text{deg}}$ | **$f_0 = 0$ 必須**（空でも可） | $O(\text{deg} \log \text{deg})$ |
-| `f.pow(k, deg = -1)` | 累乗 $f(x)^k \bmod x^{\text{deg}}$ | **$k \ge 0$ 必須**（先頭 `0`・巨大 $k$ 対応） | $O(\text{deg} \log \text{deg})$ |
-| `f.sqrt(deg = -1)` | 平方根 $\sqrt{f(x)} \bmod x^{\text{deg}}$ | 解なし（奇数個の先頭 `0` や非平方剰余）時は **空 `{}`** を返す | $O(\text{deg} \log \text{deg})$ |
+| `f.inv(n = -1)` | 逆元 $1 / f(x) \bmod x^n$ | **$f_0 \neq 0$ 必須** | $O(n \log n)$ |
+| `f.log(n = -1)` | 対数 $\log f(x) \bmod x^n$ | **$f_0 = 1$ 必須** | $O(n \log n)$ |
+| `f.exp(n = -1)` | 指数 $\exp f(x) \bmod x^n$ | **$f_0 = 0$ 必須**（空でも可） | $O(n \log n)$ |
+| `f.pow(k, n = -1)` | 累乗 $f(x)^k \bmod x^n$ | **$k \ge 0$ 必須**（先頭 `0`・巨大 $k$ 対応） | $O(n \log n)$ |
+| `f.sqrt(n = -1)` | 平方根 $\sqrt{f(x)} \bmod x^n$ | 解なし（奇数個の先頭 `0` や非平方剰余）時は **空 `{}`** を返す | $O(n \log n)$ |
 
-### 2.3 疎多項式専用 API（非ゼロ項数 $K$ に対して $O(\text{deg} \cdot K)$）
+### 2.3 疎多項式専用 API（非ゼロ項数 $K$ に対して $O(n K)$）
 
 「$N = 5 \times 10^5$ だけど非ゼロ項は $3$〜$100$ 個だけ」という DP 遷移では、こちらを使うと NTT なしで極めて高速に動作します。
 
 | メソッド | 意味 |
 | :--- | :--- |
-| `f.mul_sparse(g, deg = -1)` | $f(x)g(x) \bmod x^{\text{deg}}$（`f`, `g` のうち非ゼロ項が少ない方を使って積を取る） |
-| `f.div_sparse(g, deg = -1)` | べき級数としての商 $f(x)/g(x) \bmod x^{\text{deg}}$（$g_0 \neq 0$、$g$ 側が疎なときに有効） |
-| `f.inv_sparse(deg = -1)` | $1 / f(x) \bmod x^{\text{deg}}$（$f_0 \neq 0$） |
-| `f.log_sparse(deg = -1)` | $\log f(x) \bmod x^{\text{deg}}$（$f_0 = 1$） |
-| `f.exp_sparse(deg = -1)` | $\exp f(x) \bmod x^{\text{deg}}$（$f_0 = 0$） |
-| `f.pow_sparse(k, deg = -1)` | $f(x)^k \bmod x^{\text{deg}}$（$k \ge 0$、先頭 `0` 対応） |
+| `f.mul_sparse(g, n = -1)` | $f(x)g(x) \bmod x^n$（`f`, `g` のうち非ゼロ項が少ない方を使って積を取る） |
+| `f.div_sparse(g, n = -1)` | べき級数としての商 $f(x)/g(x) \bmod x^n$（$g_0 \neq 0$、$g$ 側が疎なときに有効） |
+| `f.inv_sparse(n = -1)` | $1 / f(x) \bmod x^n$（$f_0 \neq 0$） |
+| `f.log_sparse(n = -1)` | $\log f(x) \bmod x^n$（$f_0 = 1$） |
+| `f.exp_sparse(n = -1)` | $\exp f(x) \bmod x^n$（$f_0 = 0$） |
+| `f.pow_sparse(k, n = -1)` | $f(x)^k \bmod x^n$（$k \ge 0$、先頭 `0` 対応） |
 
 ### 2.4 静的関数
 
@@ -82,14 +83,14 @@ using Poly = FPS<mint>;
 
 ## 3. 実戦でハマりやすい注意点
 
-1. **`deg` を書き忘れない**
+1. **引数 `n`（項数）を書き忘れない**
    - `Poly{1, -1}.inv()` は元のサイズ `2` に切り詰められて長さが `2` しか返りません。
-   - $x^N$ まで欲しいときは **必ず `deg = N + 1`** を渡してください：
+   - $x^M$ の係数まで欲しいときは、**最高次数 $M$ ではなく項数 `M + 1`** を渡してください：
      ```cpp
      Poly a = {1, -1};
-     Poly inv_a = a.inv(N + 1); // [x^0] .. [x^N] の N+1 項が返る
+     Poly inv_a = a.inv(M + 1); // [x^0] .. [x^M] の M+1 項が返る
      ```
-2. **「多項式の割り算 (`/`)」と「べき級数の割り算 (`f / g mod x^deg`)」を混同しない**
+2. **「多項式の割り算 (`/`)」と「べき級数の割り算 (`f / g mod x^n`)」を混同しない**
    - `f / g`（`divmod`）は $f = qg + r$ となる**多項式整除の商**（高次から順に消す割り算）です。
    - 母関数 $P(x) / Q(x) \bmod x^{N+1}$（低次から順に求める級数除算）を計算したいときは、
      `(P * Q.inv(N + 1)).pre(N + 1)` または `P.div_sparse(Q, N + 1)` を使ってください。
@@ -100,7 +101,7 @@ using Poly = FPS<mint>;
    - `log`: $f[0] = 1$（$f[0] = c \neq 1$ なら定数項は別処理: $\log(c \cdot g) = \log c + \log g$ だが、$\log c$ は通常有理数・整数 mod 上に定義できないため注意）
    - `exp`: $f[0] = 0$（定数項 $c \neq 0$ なら $e^c$ が必要になる）
 5. **`sqrt` が空を返すケース**
-   - 解が存在しない場合、`f.sqrt(deg)` はサイズ `0` の空 `FPS` を返します。必ず `if (s.empty())` で判定してください。
+   - 解が存在しない場合、`f.sqrt(n)` はサイズ `0` の空 `FPS` を返します。必ず `if (s.empty())` で判定してください。
 6. **シフト量 `<<` / `>>` の計算に注意**
    - `<< s` は `s < 0` なら `>> (-s)` として動作します（逆も同様）。`s == 0` なら無変更です。
 

@@ -16711,12 +16711,12 @@ private:
   }
 
   // DFT 再利用 Half-DFT Newton 法による inv (NTT-friendly mod 専用)
-  FPS inv_ntt_fast(int deg) const {
+  FPS inv_ntt_fast(int n) const {
     constexpr uint32_t g_root = primitive_root_of(static_cast<uint32_t>(mint::mod()));
     using Core = NttCore<mint, g_root>;
 
     FPS ret = {(*this)[0].inv()};
-    for (int m = 1; m < deg; m <<= 1) {
+    for (int m = 1; m < n; m <<= 1) {
       int n2 = m << 1;
       std::vector<mint> f(n2), g(n2);
       int copy_n = std::min(static_cast<int>(this->size()), n2);
@@ -16732,7 +16732,7 @@ private:
       Core::butterfly_inv(f);
       mint iz = mint(static_cast<uint64_t>(n2)).inv();
       mint coeff = -(iz * iz);
-      int nxt = std::min(n2, deg);
+      int nxt = std::min(n2, n);
       ret.resize(nxt);
       for (int i = m; i < nxt; ++i) ret[i] = f[i] * coeff;
     }
@@ -16740,21 +16740,21 @@ private:
   }
 
   // inv 同時更新による高速 Newton 法 exp (NTT-friendly mod 専用)
-  FPS exp_ntt_fast(int deg) const {
+  FPS exp_ntt_fast(int n) const {
     constexpr uint32_t g_root = primitive_root_of(static_cast<uint32_t>(mint::mod()));
     using Core = NttCore<mint, g_root>;
 
-    if (deg == 0) return {};
-    if (deg == 1) return {mint(1)};
+    if (n == 0) return {};
+    if (n == 1) return {mint(1)};
 
-    ensure_inv_table(deg - 1);
+    ensure_inv_table(n - 1);
     FPS b = {mint(1), (this->size() > 1 ? (*this)[1] : mint(0))};
-    if (deg == 2) return b;
+    if (n == 2) return b;
 
     FPS c = {mint(1)};
     std::vector<mint> z1, z2;
 
-    for (int m = 2; m < deg; m <<= 1) {
+    for (int m = 2; m < n; m <<= 1) {
       mint inv_m = mint(static_cast<uint64_t>(m)).inv();
       mint neg_inv_m2 = -(inv_m * inv_m);
 
@@ -16792,7 +16792,7 @@ private:
 
       // Step 3: c * w mod x^m を長さ n2 = 2m で計算し、積分 + f_{m..2m-1} で u_{m..2m-1} を得る
       int n2 = m << 1;
-      int next_deg = std::min(n2, deg);
+      int next_n = std::min(n2, n);
       z1.assign(n2, mint(0));
       for (int i = 0; i < m; ++i) z1[i] = c[i];
       w.resize(n2, mint(0));
@@ -16803,7 +16803,7 @@ private:
 
       mint inv_n2 = mint(static_cast<uint64_t>(n2)).inv();
       std::vector<mint> u(n2);
-      for (int i = 0; i < next_deg - m; ++i) {
+      for (int i = 0; i < next_n - m; ++i) {
         mint fi = (m + i < static_cast<int>(this->size())) ? (*this)[m + i] : mint(0);
         u[i] = fi + w[i] * inv_n2 * inv_small(m + i);
       }
@@ -16816,8 +16816,8 @@ private:
       for (int i = 0; i < n2; ++i) bu[i] *= u[i];
       Core::butterfly_inv(bu);
 
-      b.resize(next_deg);
-      for (int i = m; i < next_deg; ++i) b[i] = bu[i - m] * inv_n2;
+      b.resize(next_n);
+      for (int i = m; i < next_n; ++i) b[i] = bu[i - m] * inv_n2;
     }
     return b;
   }
@@ -16832,11 +16832,11 @@ public:
     while (!this->empty() && this->back() == 0) this->pop_back();
   }
 
-  // 先頭 sz 項 (x^0 .. x^{sz-1}) のみに切り詰める / 0 埋め拡張する
-  FPS pre(int sz) const {
-    assert(sz >= 0);
+  // 先頭 n 項 (x^0 .. x^{n-1}) のみに切り詰める / 0 埋め拡張する
+  FPS pre(int n) const {
+    assert(n >= 0);
     FPS res = *this;
-    res.resize(sz);
+    res.resize(n);
     return res;
   }
 
@@ -16995,42 +16995,42 @@ public:
     return res;
   }
 
-  // 疎な多項式との積 mod x^deg (非ゼロ項数 K に対し O(N K))
-  FPS mul_sparse(const FPS &g, int deg = -1) const {
-    if (deg == -1) deg = static_cast<int>(this->size()) + static_cast<int>(g.size()) - 1;
-    if (deg <= 0 || this->empty() || g.empty()) return {};
-    int nz_f = count_nonzero(deg, static_cast<int>(g.size()) + 1);
-    int nz_g = g.count_nonzero(deg, static_cast<int>(this->size()) + 1);
+  // 疎な多項式との積 mod x^n (非ゼロ項数 K に対し O(n K))
+  FPS mul_sparse(const FPS &g, int n = -1) const {
+    if (n == -1) n = static_cast<int>(this->size()) + static_cast<int>(g.size()) - 1;
+    if (n <= 0 || this->empty() || g.empty()) return {};
+    int nz_f = count_nonzero(n, static_cast<int>(g.size()) + 1);
+    int nz_g = g.count_nonzero(n, static_cast<int>(this->size()) + 1);
     if (nz_f < nz_g) {
-      auto terms = collect_nonzero(deg);
-      FPS res(deg, mint(0));
+      auto terms = collect_nonzero(n);
+      FPS res(n, mint(0));
       int ub = static_cast<int>(g.size());
       for (const auto &[d, c] : terms) {
-        int lim = std::min(ub, deg - d);
+        int lim = std::min(ub, n - d);
         for (int i = 0; i < lim; ++i) res[i + d] += g[i] * c;
       }
       return res;
     } else {
-      auto terms = g.collect_nonzero(deg);
-      FPS res(deg, mint(0));
+      auto terms = g.collect_nonzero(n);
+      FPS res(n, mint(0));
       int ub = static_cast<int>(this->size());
       for (const auto &[d, c] : terms) {
-        int lim = std::min(ub, deg - d);
+        int lim = std::min(ub, n - d);
         for (int i = 0; i < lim; ++i) res[i + d] += (*this)[i] * c;
       }
       return res;
     }
   }
 
-  // べき級数の除算 f(x) / g(x) mod x^deg (g 側の非ゼロ項数 K に対し O(deg * K))
-  FPS div_sparse(const FPS &g, int deg = -1) const {
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+  // べき級数の除算 f(x) / g(x) mod x^n (g 側の非ゼロ項数 K に対し O(n K))
+  FPS div_sparse(const FPS &g, int n = -1) const {
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     assert(!g.empty() && g[0] != 0);
-    auto terms = g.collect_nonzero(deg);
+    auto terms = g.collect_nonzero(n);
     mint ig0 = g[0].inv();
-    FPS res(deg, mint(0));
-    for (int i = 0; i < deg; ++i) {
+    FPS res(n, mint(0));
+    for (int i = 0; i < n; ++i) {
       mint cur = (i < static_cast<int>(this->size())) ? (*this)[i] : mint(0);
       for (size_t j = 1; j < terms.size(); ++j) {
         int d = terms[j].first;
@@ -17042,16 +17042,16 @@ public:
     return res;
   }
 
-  // 疎な多項式の逆元 1 / f(x) mod x^deg (非ゼロ項数 K に対し O(deg * K))
-  FPS inv_sparse(int deg = -1) const {
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+  // 疎な多項式の逆元 1 / f(x) mod x^n (非ゼロ項数 K に対し O(n K))
+  FPS inv_sparse(int n = -1) const {
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     assert(!this->empty() && (*this)[0] != 0);
-    auto terms = collect_nonzero(deg);
+    auto terms = collect_nonzero(n);
     mint ig0 = (*this)[0].inv();
-    FPS res(deg, mint(0));
+    FPS res(n, mint(0));
     res[0] = ig0;
-    for (int i = 1; i < deg; ++i) {
+    for (int i = 1; i < n; ++i) {
       mint cur = 0;
       for (size_t j = 1; j < terms.size(); ++j) {
         int d = terms[j].first;
@@ -17063,31 +17063,31 @@ public:
     return res;
   }
 
-  // 疎な多項式の対数 log(f(x)) mod x^deg (f[0] == 1, O(deg * K))
-  FPS log_sparse(int deg = -1) const {
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+  // 疎な多項式の対数 log(f(x)) mod x^n (f[0] == 1, O(n K))
+  FPS log_sparse(int n = -1) const {
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     assert(!this->empty() && (*this)[0] == 1);
-    if (deg == 1) return {mint(0)};
-    return diff().pre(deg - 1).div_sparse(*this, deg - 1).integral();
+    if (n == 1) return {mint(0)};
+    return diff().pre(n - 1).div_sparse(*this, n - 1).integral();
   }
 
-  // 疎な多項式の指数 exp(f(x)) mod x^deg (f[0] == 0, O(deg * K))
-  FPS exp_sparse(int deg = -1) const {
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+  // 疎な多項式の指数 exp(f(x)) mod x^n (f[0] == 0, O(n K))
+  FPS exp_sparse(int n = -1) const {
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     assert(this->empty() || (*this)[0] == 0);
-    if (deg == 1) return {mint(1)};
-    ensure_inv_table(deg - 1);
-    auto raw = collect_nonzero(deg);
+    if (n == 1) return {mint(1)};
+    ensure_inv_table(n - 1);
+    auto raw = collect_nonzero(n);
     std::vector<std::pair<int, mint>> d_terms;
     d_terms.reserve(raw.size());
     for (const auto &[d, c] : raw) {
       if (d > 0) d_terms.emplace_back(d, c * mint(d));
     }
-    FPS res(deg, mint(0));
+    FPS res(n, mint(0));
     res[0] = 1;
-    for (int i = 1; i < deg; ++i) {
+    for (int i = 1; i < n; ++i) {
       mint s = 0;
       for (const auto &[d, dc] : d_terms) {
         if (d > i) break;
@@ -17098,38 +17098,38 @@ public:
     return res;
   }
 
-  // 疎な多項式の k 乗 f(x)^k mod x^deg (O(deg * K))
-  FPS pow_sparse(long long k, int deg = -1) const {
+  // 疎な多項式の k 乗 f(x)^k mod x^n (O(n K))
+  FPS pow_sparse(long long k, int n = -1) const {
     assert(k >= 0);
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     if (k == 0) {
-      FPS res(deg, mint(0));
+      FPS res(n, mint(0));
       res[0] = 1;
       return res;
     }
     int zero = 0;
     while (zero < static_cast<int>(this->size()) && (*this)[zero] == 0) ++zero;
-    if (zero == static_cast<int>(this->size())) return FPS(deg, mint(0));
-    if (zero > 0 && k > (deg - 1) / zero) return FPS(deg, mint(0));
+    if (zero == static_cast<int>(this->size())) return FPS(n, mint(0));
+    if (zero > 0 && k > (n - 1) / zero) return FPS(n, mint(0));
 
     int shift = static_cast<int>(zero * k);
-    int rem_deg = deg - shift;
+    int rem_n = n - shift;
     FPS f = (*this) >> zero;
     mint c0 = f[0];
     mint ic0 = c0.inv();
-    auto raw = f.collect_nonzero(rem_deg);
+    auto raw = f.collect_nonzero(rem_n);
     std::vector<std::pair<int, mint>> terms;
     terms.reserve(raw.size());
     for (const auto &[d, c] : raw) {
       if (d > 0) terms.emplace_back(d, c * ic0);
     }
 
-    ensure_inv_table(rem_deg - 1);
+    ensure_inv_table(rem_n - 1);
     mint mk(k);
-    FPS g(rem_deg, mint(0));
+    FPS g(rem_n, mint(0));
     g[0] = 1;
-    for (int i = 1; i < rem_deg; ++i) {
+    for (int i = 1; i < rem_n; ++i) {
       mint s = 0;
       for (const auto &[d, nc] : terms) {
         if (d > i) break;
@@ -17138,25 +17138,25 @@ public:
       g[i] = s * inv_small(i);
     }
     mint c0k = c0.pow(static_cast<uint64_t>(k));
-    FPS res(deg, mint(0));
-    for (int i = 0; i < rem_deg; ++i) res[i + shift] = g[i] * c0k;
+    FPS res(n, mint(0));
+    for (int i = 0; i < rem_n; ++i) res[i + shift] = g[i] * c0k;
     return res;
   }
 
-  // 乗法的逆元 1 / f(x) mod x^deg (f[0] != 0)
-  FPS inv(int deg = -1) const {
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+  // 乗法的逆元 1 / f(x) mod x^n (f[0] != 0)
+  FPS inv(int n = -1) const {
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     assert(!this->empty() && (*this)[0] != 0);
-    if (deg >= 64 && deg <= 1000000 && count_nonzero(deg, 32) <= 32) {
-      return inv_sparse(deg);
+    if (n >= 64 && n <= 1000000 && count_nonzero(n, 32) <= 32) {
+      return inv_sparse(n);
     }
     if constexpr (is_ntt_friendly_mint<mint>::value) {
-      return inv_ntt_fast(deg);
+      return inv_ntt_fast(n);
     } else {
       FPS ret = {(*this)[0].inv()};
-      for (int m = 1; m < deg; m <<= 1) {
-        int n2 = std::min(m << 1, deg);
+      for (int m = 1; m < n; m <<= 1) {
+        int n2 = std::min(m << 1, n);
         FPS f_part = pre(n2);
         FPS prod = f_part * ret;
         FPS err(n2 - m);
@@ -17173,33 +17173,33 @@ public:
     }
   }
 
-  // 対数 log(f(x)) mod x^deg (f[0] == 1)
-  FPS log(int deg = -1) const {
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+  // 対数 log(f(x)) mod x^n (f[0] == 1)
+  FPS log(int n = -1) const {
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     assert(!this->empty() && (*this)[0] == 1);
-    if (deg == 1) return {mint(0)};
-    if (deg >= 64 && deg <= 1000000 && count_nonzero(deg, 32) <= 32) {
-      return log_sparse(deg);
+    if (n == 1) return {mint(0)};
+    if (n >= 64 && n <= 1000000 && count_nonzero(n, 32) <= 32) {
+      return log_sparse(n);
     }
-    return (diff().pre(deg - 1) * inv(deg - 1)).pre(deg - 1).integral();
+    return (diff().pre(n - 1) * inv(n - 1)).pre(n - 1).integral();
   }
 
-  // 指数 exp(f(x)) mod x^deg (f[0] == 0)
-  FPS exp(int deg = -1) const {
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+  // 指数 exp(f(x)) mod x^n (f[0] == 0)
+  FPS exp(int n = -1) const {
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     assert(this->empty() || (*this)[0] == 0);
-    if (deg == 1) return {mint(1)};
-    if (deg >= 64 && deg <= 1000000 && count_nonzero(deg, 32) <= 32) {
-      return exp_sparse(deg);
+    if (n == 1) return {mint(1)};
+    if (n >= 64 && n <= 1000000 && count_nonzero(n, 32) <= 32) {
+      return exp_sparse(n);
     }
     if constexpr (is_ntt_friendly_mint<mint>::value) {
-      return exp_ntt_fast(deg);
+      return exp_ntt_fast(n);
     } else {
       FPS b = {mint(1)};
-      for (int m = 1; m < deg; m <<= 1) {
-        int n2 = std::min(m << 1, deg);
+      for (int m = 1; m < n; m <<= 1) {
+        int n2 = std::min(m << 1, n);
         FPS lb = b.log(n2);
         FPS u(n2 - m);
         for (int i = m; i < n2; ++i) {
@@ -17216,61 +17216,61 @@ public:
     }
   }
 
-  // k 乗 f(x)^k mod x^deg (k >= 0)
-  FPS pow(long long k, int deg = -1) const {
+  // k 乗 f(x)^k mod x^n (k >= 0)
+  FPS pow(long long k, int n = -1) const {
     assert(k >= 0);
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     if (k == 0) {
-      FPS res(deg, mint(0));
+      FPS res(n, mint(0));
       res[0] = 1;
       return res;
     }
     int zero = 0;
     while (zero < static_cast<int>(this->size()) && (*this)[zero] == 0) ++zero;
-    if (zero == static_cast<int>(this->size())) return FPS(deg, mint(0));
-    if (zero > 0 && k > (deg - 1) / zero) return FPS(deg, mint(0));
+    if (zero == static_cast<int>(this->size())) return FPS(n, mint(0));
+    if (zero > 0 && k > (n - 1) / zero) return FPS(n, mint(0));
 
     int shift = static_cast<int>(zero * k);
-    int rem_deg = deg - shift;
-    if (rem_deg >= 64 && rem_deg <= 1000000 && count_nonzero(zero + rem_deg, 32) <= 32) {
-      return pow_sparse(k, deg);
+    int rem_n = n - shift;
+    if (rem_n >= 64 && rem_n <= 1000000 && count_nonzero(zero + rem_n, 32) <= 32) {
+      return pow_sparse(k, n);
     }
 
-    FPS f = ((*this) >> zero).pre(rem_deg);
+    FPS f = ((*this) >> zero).pre(rem_n);
     mint c0 = f[0];
-    FPS g = ((f * c0.inv()).log(rem_deg) * mint(k)).exp(rem_deg) * c0.pow(static_cast<uint64_t>(k));
-    FPS res(deg, mint(0));
-    for (int i = 0; i < rem_deg; ++i) res[i + shift] = g[i];
+    FPS g = ((f * c0.inv()).log(rem_n) * mint(k)).exp(rem_n) * c0.pow(static_cast<uint64_t>(k));
+    FPS res(n, mint(0));
+    for (int i = 0; i < rem_n; ++i) res[i + shift] = g[i];
     return res;
   }
 
-  // 平方根 sqrt(f(x)) mod x^deg (存在しない場合は空 vector を返す)
-  FPS sqrt(int deg = -1) const {
-    if (deg == -1) deg = static_cast<int>(this->size());
-    if (deg <= 0) return {};
+  // 平方根 sqrt(f(x)) mod x^n (存在しない場合は空 vector を返す)
+  FPS sqrt(int n = -1) const {
+    if (n == -1) n = static_cast<int>(this->size());
+    if (n <= 0) return {};
     int zero = 0;
     while (zero < static_cast<int>(this->size()) && (*this)[zero] == 0) ++zero;
-    if (zero == static_cast<int>(this->size())) return FPS(deg, mint(0));
-    if (zero >= deg) return FPS(deg, mint(0));
+    if (zero == static_cast<int>(this->size())) return FPS(n, mint(0));
+    if (zero >= n) return FPS(n, mint(0));
     if (zero & 1) return {};
 
     auto [ok, r0] = mod_sqrt((*this)[zero]);
     if (!ok) return {};
 
     int shift = zero >> 1;
-    int rem_deg = deg - shift;
+    int rem_n = n - shift;
     FPS f = (*this) >> zero;
     FPS h = {r0};
     mint inv2 = mint(2).inv();
-    for (int m = 1; m < rem_deg; m <<= 1) {
-      int n2 = std::min(m << 1, rem_deg);
+    for (int m = 1; m < rem_n; m <<= 1) {
+      int n2 = std::min(m << 1, rem_n);
       FPS q = (f.pre(n2) * h.inv(n2)).pre(n2);
       h.resize(n2);
       for (int i = 0; i < n2; ++i) h[i] = (h[i] + q[i]) * inv2;
     }
-    FPS res(deg, mint(0));
-    for (int i = 0; i < rem_deg; ++i) res[i + shift] = h[i];
+    FPS res(n, mint(0));
+    for (int i = 0; i < rem_n; ++i) res[i + shift] = h[i];
     return res;
   }
 
