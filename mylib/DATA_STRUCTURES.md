@@ -24,6 +24,7 @@
 | 2D の過去バージョン保持（矩形加算・矩形和） | `LazyPersistentAddSum2D` | `LazyPersistentSegTree2D.hpp` | $O(\log X \log Y)$ |
 | 2D の過去バージョン保持（任意の矩形作用・矩形コピー） | `LazyPersistentSegTree2D` | `LazyPersistentSegTree2D.hpp` | 四分木依存（疎向け） |
 | 1D 配列の区間 `chmin` / `chmax` / `add` / 代入 ＋ 区間和・min・max | `SegTreeBeats` | `SegTreeBeats.hpp` | ならし $O(\log N)$〜$O(\log^2 N)$ |
+| 円環配列上の跨ぎ区間更新・区間取得・円環二分探索・$O(1)$ 回転シフト | `CircularLazySegTree` | `CircularLazySegTree.hpp` | 回転 $O(1)$ / クエリ $O(\log N)$ |
 | 静的配列の区間 min / max / gcd を $O(1)$ で取得 | `SparseTable` | `SparseTable.hpp` | $O(1)$ |
 | 静的配列の区間和・区間積（非可換も可）を $O(1)$ で取得 | `DisjointSparseTable` | `DisjointSparseTable.hpp` | $O(1)$ |
 | 任意モノイド（非可換可）の区間積 $O(1)$ ＋ 1 点更新 $O(\sqrt{N})$ | `SqrtTree` | `SqrtTree.hpp` | 取得 $O(1)$ / 更新 $O(\sqrt{N})$ |
@@ -72,6 +73,7 @@
 | `LazyPersistentAddSum2D` | 2D | ○ | 矩形加算のみ | ○ | ✗ | — (特化型) | 細長矩形でも $O(\log X \log Y)$・メモリ使用量やや大きめ |
 | `LazyPersistentSegTree2D` | 2D | ○ | 汎用矩形作用 | ○ | ✗ | `(F, S, h, w)` | 永続四分木・`copy_rect` / `init_node` 対応 |
 | `SegTreeBeats` | 1D | ✗ | `chmin`/`chmax`/`add`/`assign` | ✗ | ✗ | — (特化型) | 区間 min/max 制限変更 + 区間和をならし処理 |
+| `CircularLazySegTree` | 1D (円環) | ✗ | ○ | ✗ | ○ (`_len`) | `(F, S)` | 非可換 OK・$l > r$ 自動跨ぎ・$O(1)$ 回転シフト |
 
 ---
 
@@ -126,6 +128,11 @@
 - **できること**: 区間 `range_chmin(l, r, x)`・`range_chmax(l, r, x)`・`range_add(l, r, x)`・`range_update(l, r, x)`・1 点 `set(p, x)` と、区間 `range_sum`・`range_min`・`range_max`・`get(p)`・`all_sum` / `all_min` / `all_max`。
 - **できないこと**: 任意モノイドの抽象化、`max_right` / `min_left`、永続化。
 - **計算量**: 構築 $O(N)$、各更新 ならし $O(\log N)$（`chmin`/`chmax` + `add` 混在時は最悪ならし $O(\log^2 N)$）、取得 $O(\log N)$。
+
+#### `CircularLazySegTree` (`CircularLazySegTree.hpp`)
+- **できること**: ACL `lazy_segtree` と同一テンプレート引数で、$l > r$ の跨ぎ区間を含む半開 `[l, r)`・閉 `[l, r]`・長さ指定 (`prod_len` / `apply_len`)・`apply_all`・`max_right_len` / `min_left_len`（長さ 0〜$N$ の円環二分探索）・`rotate_left(k)` / `rotate_right(k)`（$O(1)$ 回転シフト）・`to_vector()` に対応。非可換モノイド対応、負数や $N$ 以上の添字も自動正規化。
+- **できないこと**: 永続化・巨大座標・$2$ 周以上の二重ラップ加算（`len >= N` は全周 $1$ 回分に丸められる）。
+- **計算量**: 構築・`to_vector` $O(N)$、回転シフト $O(1)$、各点/区間更新・取得・円環二分探索 $O(\log N)$。
 
 ---
 
