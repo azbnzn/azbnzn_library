@@ -251,6 +251,11 @@
 - **`MonotoneCHT<T, isMin>`** (`deque`): 直線の傾きが**広義単調**（昇順/降順両対応、違反時 `assert`）なら、`add` 償却 $O(1)$、任意 `query(x)` $O(\log N)$、単調クエリ `query_monotone_inc` / `query_monotone_dec` 償却 $O(1)$。`__int128_t` で交点オーバーフロー防止。
 - **`DynamicCHT<T, isMin>`** (`multiset` / LineContainer): 傾き・クエリ順ともに任意。`add`, `query` ともに $O(\log N)$。負数安全な `div_floor` と `__int128_t` 演算対応。
 
+#### `MinPlusConvolution` (`MinPlusConvolution.hpp`)
+- **`convex_convex(a, b)`**: 下に凸な数列同士の $(\min, +)$ 畳み込みを $O(N + M)$（Minkowski sum）で計算。
+- **`convex_arbitrary(a, b)` / `arbitrary_convex(a, b)`**: 凸数列 × 任意数列の $(\min, +)$ 畳み込みを **SMAWK アルゴリズム** で完全線形 $O(N + M)$ 計算。
+- **`convolve_all(seqs)`**: 複数の凸数列を長さ昇順に一括畳み込み $O((\sum |a_i|)\log K)$。整数型は `__int128_t` で差分・比較オーバーフローを防止。
+
 #### `DoubleRollingHash` (`DoubleRollingHash.hpp`)
 - **できること**: $2^{61}-1$ ダブルローリングハッシュ（実行時ランダム基数）により、区間ハッシュ `get(l, r)`・連結 `concat`・最長共通接頭辞 `lcp`・回文判定 `is_palindrome`・1 文字仮想変更 `get_with_change` に加え、点更新 **`set(idx, val)`** にも対応（未更新時 $O(1)$、更新後 $O(\log N)$）。
 

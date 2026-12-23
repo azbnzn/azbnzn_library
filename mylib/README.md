@@ -68,6 +68,7 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
     - [BiCoef (二項係数・順列・重複組合せ)](#bicoef-二項係数順列重複組合せ)
     - [Matrix (半環対応汎用行列累乗)](#matrix-半環対応汎用行列累乗)
     - [FPS (形式的冪級数・高速NTT / 疎FPS / Bostan-Mori)](#fps-形式的冪級数高速ntt--疎fps--bostan-mori)
+    - [MinPlusConvolution (凸数列の (min, +) 畳み込み・SMAWK)](#minplusconvolution-凸数列の-min--畳み込みsmawk)
   - [5. 幾何 (Geometry)](#5-幾何-geometry)
     - [Geometry (2次元計算幾何)](#geometry-2次元計算幾何)
   - [6. 探索・最適化 (Search & Optimization)](#6-探索最適化-search--optimization)
@@ -152,6 +153,7 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
 | 一次不定方程式 $ax + by = c$ の整数解 | `NumberTheory::LinearDiophantine` | $O(\log(\min(a, b)))$ | `NumberTheory.hpp` |
 | 遷移の高速化・グリッドパス数・最短路DP | `Matrix<T, Semiring>` | $O(K^3 \log N)$ | `Matrix.hpp` |
 | 多項式積・逆元・$\log$/$\exp$/累乗・$\sqrt{}$・疎FPS・線形漸化式第 $K$ 項 | `FPS<mint>` | $O(N \log N)$ / 疎 $O(NK)$ / BM $O(d \log d \log K)$ | `FPS.hpp` |
+| 凸数列の $(\min, +)$ 畳み込み（凸×凸 / 凸×任意 / 複数一括） | `MinPlusConvolution` | $O(N + M)$ / 一括 $O((\sum \|a_i\|)\log K)$ | `MinPlusConvolution.hpp` |
 | 幾何交差判定・凸包・点内外判定・円交差 | `Geometry` | 凸包 $O(N \log N)$ ほか | `Geometry.hpp` |
 | 単峰性関数の極値探索（実数・整数） | `ternary_search_real` / `ternary_search_int` | 実数 $O(\text{iter})$ / 整数 $O(\log_{1.5} W)$ | `TernarySearch.hpp` |
 | 単峰性関数の極値探索（評価回数削減・フィボナッチ探索） | `golden_section_search_real` / `golden_section_search_int` | 1回評価 / ステップ | `GoldenSectionSearch.hpp` |
@@ -17752,6 +17754,224 @@ public:
 
 </details>
 
+#### MinPlusConvolution (凸数列の (min, +) 畳み込み・SMAWK)
+下に凸な数列（$a_{i+1} - a_i \le a_{i+2} - a_{i+1}$）に関する $(\min, +)$ 畳み込みライブラリです。
+- **ファイル**: `mylib/MinPlusConvolution.hpp`
+- **主な機能**:
+  - `convex_convex(a, b)`: 凸 × 凸の $(\min, +)$ 畳み込みを $O(N + M)$（Minkowski sum）で計算
+  - `convex_arbitrary(a, b)` / `arbitrary_convex(a, b)`: 凸 × 任意の $(\min, +)$ 畳み込みを **SMAWK** により完全線形 $O(N + M)$ で計算
+  - `convolve_all(seqs)`: 複数の凸数列を長さ昇順に一括畳み込み $O((\sum |a_i|)\log K)$
+  - 64bit 以下の整数型は内部で `__int128_t` を用いて差分・比較オーバーフローを防止
+
+```cpp
+#include "mylib/MinPlusConvolution.hpp"
+
+// 1. 凸 × 凸: O(N + M)
+auto c1 = MinPlusConvolution::convex_convex(a, b);
+
+// 2. 凸 × 任意 (SMAWK): O(N + M)
+auto c2 = MinPlusConvolution::convex_arbitrary(convex_a, arbitrary_b);
+auto c3 = MinPlusConvolution::arbitrary_convex(arbitrary_a, convex_b);
+
+// 3. 複数の凸数列を一括畳み込み: O((sum |a_i|) log K)
+auto c4 = MinPlusConvolution::convolve_all(seqs);
+```
+
+<details>
+<summary><b>ソースコードを展開 (MinPlusConvolution.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <cstddef>
+#include <functional>
+#include <queue>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+// ============================================================================
+// Convex (min, +) Convolution (MinPlusConvolution)
+// ============================================================================
+// - convex_convex(a, b)      : 凸 × 凸 -> O(N + M) (Minkowski sum)
+// - convex_arbitrary(a, b)   : 凸 × 任意 -> O(N + M) (SMAWK)
+// - arbitrary_convex(a, b)   : 任意 × 凸 -> O(N + M) (SMAWK)
+// - convolve_all(seqs)       : 複数の凸数列を一括畳み込み -> O((sum |a_i|) log K)
+//
+// ※「凸」は下に凸、すなわち隣接差分が広義単調増加:
+//     a[i + 1] - a[i] <= a[i + 2] - a[i + 1]
+// ※ 整数型 (<= 64bit) の差分・比較演算は __int128_t でオーバーフローを防止。
+// ============================================================================
+
+struct MinPlusConvolution {
+private:
+  template <class T>
+  using CalcT = std::conditional_t<std::is_integral_v<T> && sizeof(T) <= 8, __int128_t, T>;
+
+  template <class T> static bool diff_leq(T a0, T a1, T b0, T b1) {
+    return static_cast<CalcT<T>>(a1) - static_cast<CalcT<T>>(a0) <=
+           static_cast<CalcT<T>>(b1) - static_cast<CalcT<T>>(b0);
+  }
+
+  // Returns winning column value in cols for each row in rows.
+  // Precondition: rows and cols are strictly increasing, and the implicit matrix is totally monotone.
+  template <class Select>
+  static std::vector<int> smawk_rec(const std::vector<int> &rows,
+                                    const std::vector<int> &cols,
+                                    const Select &select) {
+    const int m = static_cast<int>(rows.size());
+    if (m == 0) return {};
+
+    // Reduce columns so that |st| <= |rows|.
+    std::vector<int> st;
+    st.reserve(static_cast<std::size_t>(m));
+    for (int c : cols) {
+      while (!st.empty() && select(rows[st.size() - 1], st.back(), c)) {
+        st.pop_back();
+      }
+      if (static_cast<int>(st.size()) < m) {
+        st.push_back(c);
+      }
+    }
+
+    // Recurse on odd-indexed rows.
+    std::vector<int> odd_rows;
+    odd_rows.reserve(static_cast<std::size_t>(m / 2));
+    for (int i = 1; i < m; i += 2) {
+      odd_rows.push_back(rows[i]);
+    }
+    std::vector<int> odd_ans = smawk_rec(odd_rows, st, select);
+
+    std::vector<int> ans(static_cast<std::size_t>(m));
+    for (int i = 1; i < m; i += 2) {
+      ans[i] = odd_ans[i / 2];
+    }
+
+    // Interpolate even-indexed rows via monotone sweep over st.
+    int l = 0;
+    const int st_sz = static_cast<int>(st.size());
+    for (int i = 0; i < m; i += 2) {
+      const int r_val = (i + 1 < m) ? odd_ans[i / 2] : st.back();
+      int best = st[l];
+      while (l + 1 < st_sz && st[l] < r_val) {
+        ++l;
+        if (select(rows[i], best, st[l])) {
+          best = st[l];
+        }
+      }
+      ans[i] = best;
+    }
+
+    return ans;
+  }
+
+public:
+  // Convex (min, +) convolution of two convex sequences a and b in O(|a| + |b|).
+  // c[k] = min_{i + j = k} (a[i] + b[j]), length = |a| + |b| - 1.
+  template <class T>
+  static std::vector<T> convex_convex(const std::vector<T> &a,
+                                      const std::vector<T> &b) {
+    if (a.empty() || b.empty()) return {};
+    const std::size_t n = a.size();
+    const std::size_t m = b.size();
+    std::vector<T> c(n + m - 1);
+    std::size_t i = 0, j = 0;
+    c[0] = a[0] + b[0];
+    while (i + 1 < n || j + 1 < m) {
+      if (j + 1 == m ||
+          (i + 1 < n && diff_leq(a[i], a[i + 1], b[j], b[j + 1]))) {
+        ++i;
+      } else {
+        ++j;
+      }
+      c[i + j] = a[i] + b[j];
+    }
+    return c;
+  }
+
+  // (min, +) convolution of a convex sequence convex_a and an arbitrary sequence arbitrary_b
+  // in O(|convex_a| + |arbitrary_b|) using the SMAWK algorithm.
+  // c[k] = min_{i + j = k} (convex_a[i] + arbitrary_b[j]), length = |convex_a| + |arbitrary_b| - 1.
+  template <class T>
+  static std::vector<T> convex_arbitrary(const std::vector<T> &convex_a,
+                                         const std::vector<T> &arbitrary_b) {
+    if (convex_a.empty() || arbitrary_b.empty()) return {};
+    const int n = static_cast<int>(convex_a.size());
+    const int m = static_cast<int>(arbitrary_b.size());
+    const int len = n + m - 1;
+
+    if (n == 1) {
+      std::vector<T> res(static_cast<std::size_t>(m));
+      for (int j = 0; j < m; ++j) res[j] = convex_a[0] + arbitrary_b[j];
+      return res;
+    }
+    if (m == 1) {
+      std::vector<T> res(static_cast<std::size_t>(n));
+      for (int i = 0; i < n; ++i) res[i] = convex_a[i] + arbitrary_b[0];
+      return res;
+    }
+
+    std::vector<int> rows(static_cast<std::size_t>(len));
+    std::vector<int> cols(static_cast<std::size_t>(m));
+    for (int i = 0; i < len; ++i) rows[i] = i;
+    for (int j = 0; j < m; ++j) cols[j] = j;
+
+    // For c1 < c2, return true iff column c2 beats column c1 at row i.
+    auto select = [&](int i, int c1, int c2) -> bool {
+      if (i < c2) return false;
+      if (i - c1 >= n) return true;
+      return static_cast<CalcT<T>>(arbitrary_b[c1]) +
+                 static_cast<CalcT<T>>(convex_a[i - c1]) >=
+             static_cast<CalcT<T>>(arbitrary_b[c2]) +
+                 static_cast<CalcT<T>>(convex_a[i - c2]);
+    };
+
+    std::vector<int> argmin = smawk_rec(rows, cols, select);
+    std::vector<T> res(static_cast<std::size_t>(len));
+    for (int i = 0; i < len; ++i) {
+      const int c = argmin[i];
+      res[i] = arbitrary_b[c] + convex_a[i - c];
+    }
+    return res;
+  }
+
+  // Convenience wrapper: arbitrary_a (min, +) convex_b in O(|arbitrary_a| + |convex_b|).
+  template <class T>
+  static std::vector<T> arbitrary_convex(const std::vector<T> &arbitrary_a,
+                                         const std::vector<T> &convex_b) {
+    return convex_arbitrary(convex_b, arbitrary_a);
+  }
+
+  // Convolves multiple convex sequences in O((sum |a_i|) log K) by merging smallest first.
+  // Returns {0} if seqs is empty, or {} if any sequence in seqs is empty.
+  template <class T>
+  static std::vector<T> convolve_all(std::vector<std::vector<T>> seqs) {
+    if (seqs.empty()) return {T(0)};
+    using P = std::pair<std::size_t, int>;
+    std::priority_queue<P, std::vector<P>, std::greater<P>> pq;
+    for (int i = 0; i < static_cast<int>(seqs.size()); ++i) {
+      if (seqs[i].empty()) return {};
+      pq.push({seqs[i].size(), i});
+    }
+    while (pq.size() > 1) {
+      auto [sx, x] = pq.top();
+      pq.pop();
+      auto [sy, y] = pq.top();
+      pq.pop();
+      (void)sx;
+      (void)sy;
+      seqs[x] = convex_convex(seqs[x], seqs[y]);
+      std::vector<T>().swap(seqs[y]);
+      pq.push({seqs[x].size(), x});
+    }
+    return std::move(seqs[pq.top().second]);
+  }
+};
+```
+
+</details>
+
 ---
 
 ### 5. 幾何 (Geometry)
@@ -18652,6 +18872,7 @@ inline auto golden_section_search_max_int(Int1 low, Int2 high, F f) {
 #include "Matrix.hpp"
 #include "MergeSortTree.hpp"
 #include "MergeTechnique.hpp"
+#include "MinPlusConvolution.hpp"
 #include "MosAlgorithm.hpp"
 #include "MultiDimensionalCumulativeSum.hpp"
 #include "NumberTheory.hpp"

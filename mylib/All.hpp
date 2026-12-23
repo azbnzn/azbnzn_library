@@ -29,6 +29,7 @@
 #include "Matrix.hpp"
 #include "MergeSortTree.hpp"
 #include "MergeTechnique.hpp"
+#include "MinPlusConvolution.hpp"
 #include "MosAlgorithm.hpp"
 #include "MultiDimensionalCumulativeSum.hpp"
 #include "NumberTheory.hpp"
