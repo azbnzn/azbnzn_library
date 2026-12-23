@@ -153,7 +153,7 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
 | 一次不定方程式 $ax + by = c$ の整数解 | `NumberTheory::LinearDiophantine` | $O(\log(\min(a, b)))$ | `NumberTheory.hpp` |
 | 遷移の高速化・グリッドパス数・最短路DP | `Matrix<T, Semiring>` | $O(K^3 \log N)$ | `Matrix.hpp` |
 | 多項式積・逆元・$\log$/$\exp$/累乗・$\sqrt{}$・疎FPS・線形漸化式第 $K$ 項 | `FPS<mint>` | $O(N \log N)$ / 疎 $O(NK)$ / BM $O(d \log d \log K)$ | `FPS.hpp` |
-| 凸数列の $(\min, +)$ 畳み込み（凸×凸 / 凸×任意 / 複数一括） | `MinPlusConvolution` | $O(N + M)$ / 一括 $O((\sum \|a_i\|)\log K)$ | `MinPlusConvolution.hpp` |
+| 凸数列の $(\min, +)$ 畳み込み（凸×凸 / 凸×任意 / 複数一括） | `MinPlusConvolution` (`MPC`) | $O(N + M)$ / 一括 $O((\sum \|a_i\|)\log K)$ | `MinPlusConvolution.hpp` |
 | 幾何交差判定・凸包・点内外判定・円交差 | `Geometry` | 凸包 $O(N \log N)$ ほか | `Geometry.hpp` |
 | 単峰性関数の極値探索（実数・整数） | `ternary_search_real` / `ternary_search_int` | 実数 $O(\text{iter})$ / 整数 $O(\log_{1.5} W)$ | `TernarySearch.hpp` |
 | 単峰性関数の極値探索（評価回数削減・フィボナッチ探索） | `golden_section_search_real` / `golden_section_search_int` | 1回評価 / ステップ | `GoldenSectionSearch.hpp` |
@@ -17775,6 +17775,9 @@ auto c3 = MinPlusConvolution::arbitrary_convex(arbitrary_a, convex_b);
 
 // 3. 複数の凸数列を一括畳み込み: O((sum |a_i|) log K)
 auto c4 = MinPlusConvolution::convolve_all(seqs);
+
+// 短縮別名 MPC でも同じように呼べます
+auto c5 = MPC::convex_convex(a, b);
 ```
 
 <details>
@@ -17968,6 +17971,8 @@ public:
     return std::move(seqs[pq.top().second]);
   }
 };
+
+using MPC = MinPlusConvolution;
 ```
 
 </details>

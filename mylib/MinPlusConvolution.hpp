@@ -185,3 +185,5 @@ public:
     return std::move(seqs[pq.top().second]);
   }
 };
+
+using MPC = MinPlusConvolution;
