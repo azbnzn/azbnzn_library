@@ -2,6 +2,8 @@
 
 木の任意のパスを $O(\log N)$ 個の連続半開区間 `[l, r)` に分解し、ACL の `segtree` / `lazy_segtree` と組み合わせて **パス更新・パス集約・部分木更新・部分木集約・パス上二分探索** を行う **Heavy-Light Decomposition (HLD)** ライブラリです。
 
+> 内部実装（非再帰 2 パス構築・スタックトレース・$O(\log N)$ 証明・各関数の動作原理）の詳細は **[`hld_internals.md`](hld_internals.md)** を参照してください。
+
 ---
 
 ## 1. 導入とセットアップ
