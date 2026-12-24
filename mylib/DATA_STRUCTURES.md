@@ -204,7 +204,7 @@
 - **できないこと**: オンライン更新、パス順序に依存する非可換クエリ（部分木クエリのみなら `TreeMerge` が高速）。
 - **計算量**: 構築 $O(N)$、LCA $O(\log N)$、クエリ処理 全体 $O(N \sqrt{Q} \times \text{1回伸縮コスト})$。
 
-#### `HLD` (`HLD.hpp`)
+#### `HLD` (`HLD.hpp` / 詳細: `hld.md`)
 - **できること**: `Algo/1.cpp` と同じ `id / head / par / depth / sub` ＋ 訪問順配列 `tour` (`tour[id[v]] == v`) ＋ `out` (`[id[v], out[v])`) を非再帰構築。`lca`, `dist`, `is_ancestor`, `la`, `jump`, `subtree_range(u, edge)`, `edge_id(u, v)`、可換パス分解 `for_each_path`、非可換パス分解 `path_query_ranges` / `for_each_path_ordered`（`up_segs` が $u \to \text{lca}$ 順、`down_segs` が $\text{lca} \to v$ 順）に対応。森（非連結）対応。
 - **計算量**: 構築 $O(N)$、`lca` / `dist` / `la` / `jump` / パス分解 $O(\log N)$、`is_ancestor` / `subtree_range` $O(1)$。
 

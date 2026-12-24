@@ -14491,6 +14491,8 @@ private:
 ---
 
 #### HLD (Heavy-Light Decomposition・パス/部分木クエリ・非可換合成対応)
+> 詳細な仕組み・具体例・全 API 表・応用レシピ集は **[`hld.md`](hld.md)** を参照してください。
+
 `Algo/1.cpp` と同じ方針（`id / head / par / depth / sub` ＋ 訪問順配列 `tour`）に基づく Heavy-Light Decomposition です。非再帰構築のため深いパスグラフでもスタックオーバーフローせず、森（非連結グラフ）・頂点属性・辺属性・非可換パス合成に対応しています。
 - **ファイル**: `mylib/HLD.hpp`
 - **公開配列**: `tour` (`tour[id[v]] == v`), `id`, `out`, `head`, `par`, `depth`, `sub`
