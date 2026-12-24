@@ -270,11 +270,12 @@
 - **できること**: `string` / `vector<T>` を対象に偶数長・奇数長を含む全中心の最長回文半径 (`odd_radius`, `even_radius`, `odd_range`, `even_range`) を $O(N)$ 構築し、任意区間 `[l, r)` の `is_palindrome(l, r)` を $O(1)$ で判定。`longest_palindrome`, `count_palindromes`, `max_len_starting_at`, `max_len_ending_at` も搭載。
 - **できないこと**: 動的な文字変更（点更新が必要なら `DoubleRollingHash`）。
 
-#### `SuffixAutomaton<SIGMA, BASE>` / `MapSuffixAutomaton<T>` (`SuffixAutomaton.hpp`)
-- **`SuffixAutomaton<SIGMA = 26, BASE = 'a'>`**: 固定長配列 (`std::array<int, SIGMA>`) を用いる高速版。英小文字 (`'a'`〜`'z'`) などを $O(1)$ 遷移・構築 $O(N)$ で処理（`SuffixAutomaton<26, 'A'>` や `SuffixAutomaton<10, '0'>` 等も指定可）。範囲外文字は構築時のみ `assert` 対象、`contains` / `count_occurrences` / `first_occurrence` / `longest_common_substring` では安全に不一致扱い。
+#### `SuffixAutomaton<SIGMA, BASE>` / `MapSuffixAutomaton<T>` (`SuffixAutomaton.hpp` / 詳細: `suffix_automaton.md`)
+- **`SuffixAutomaton<SIGMA = 26, BASE = 'a'>`**: 固定長配列 (`std::array<int, SIGMA>`) を用いる高速版。英小文字 (`'a'`〜`'z'`) などを $O(1)$ 遷移・構築 $O(N)$ で処理（`SuffixAutomaton<26, 'A'>` や `SuffixAutomaton<10, '0'>` 等も指定可）。範囲外文字は構築時のみ `assert` 対象、`contains` / `count_occurrences` / `first_occurrence` / `longest_common_substring` / `state_next` では安全に不一致扱い。
 - **`MapSuffixAutomaton<T = char>`**: `std::map<T, int>` 遷移による汎用版。任意の文字種混在 `string` や数値列 `vector<T>` に対応。
-- **できること**: オンラインでの異なる部分文字列数 `distinct_substrings()` ($O(1)$)、部分文字列検索 `contains`、出現回数 `count_occurrences`、初回出現位置 `first_occurrence`、最長共通部分文字列 `longest_common_substring`、辞書順 $k$ 番目部分文字列 `kth_distinct_substring`、`suffix_link_tree` / `state_*` 取得。
-- **できないこと**: 動的な文字の削除・途中挿入。
+- **できること**: オンラインでの異なる部分文字列数 `distinct_substrings()` ($O(1)$)、部分文字列検索 `contains`、出現回数 `count_occurrences`（空列 `n+1`）、初回出現位置 `first_occurrence`（0-indexed 開始位置）、最長共通部分文字列 `longest_common_substring`、辞書順 $k$ 番目部分文字列 `kth_distinct_substring` / `kth_distinct_substring_vec`。
+- **DP・構造アクセサ**: `topo_order()`（`len` 昇順・逆順で DAG DP と Link 集約の両用）、`suffix_link_tree()`、`state_len`、`state_min_len`、`state_link`、`state_occ`（`v==0` は `n`）、`state_first_pos`（終了位置）、`state_next`、`state_transitions`。
+- **注意点 / できないこと**: `extend()` 時は内部キャッシュが無効化されるため、`count_occurrences` / `state_occ` / `kth_distinct_substring` の逐次呼び出しは $O(N^2)$。動的な文字の削除・途中挿入は不可。
 
 ---
 

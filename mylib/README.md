@@ -10366,16 +10366,23 @@ public:
 #### SuffixAutomaton / MapSuffixAutomaton (接尾辞オートマトン・SAM)
 文字列や汎用列 `vector<T>` の全部分文字列を DAG として保持する接尾辞オートマトンです。異なる部分文字列数のオンライン取得、パターン存在判定・出現回数・初回出現位置、2文字列の最長共通部分文字列 (LCS)、辞書順 $k$ 番目部分文字列、Suffix Link Tree（本質的に逆向き文字列の Suffix Tree と同型）を提供します。`Trie` / `MapTrie` と同じく、用途に合わせて 2 種類を使い分けられます（内部状態やキャッシュはどちらも `private:` に隠蔽されています）。
 
+> 詳細な仕組み・具体例・全 API 表・応用レシピ集（Multiple LCS / 最小循環シフト / 重複あり辞書順 $k$ 番目 / $S[l,r)$ 出現回数クエリなど）は **[`suffix_automaton.md`](suffix_automaton.md)** を参照してください。
+
 - **`SuffixAutomaton<SIGMA = 26, BASE = 'a'>`**: 固定長配列 (`std::array<int, SIGMA>`) を使う高速版。デフォルトで英小文字 (`'a'`〜`'z'`) を $O(1)$ 遷移・構築 $O(N)$ で処理します（`SuffixAutomaton<26, 'A'>` や `SuffixAutomaton<10, '0'>` 等も可）。
 - **`MapSuffixAutomaton<T = char>`**: `std::map<T, int>` を使う汎用版。任意の文字種混在 `std::string` や整数列 `std::vector<int>` に対応します。
 
 - **ファイル**: `mylib/SuffixAutomaton.hpp`
+- **主な API**:
+  - 構築・基本情報: `reserve(n)`, `clear()`, `extend(c)`（追加後の状態 ID を返す）, `extend(s)`, `length()`, `state_count()`, `distinct_substrings()`
+  - クエリ: `contains(p)`, `count_occurrences(p)`（空列は `n+1`）, `first_occurrence(p)`（0-indexed 開始位置）, `longest_common_substring(t)`（`{len, pos_in_sam, pos_in_t}`）, `kth_distinct_substring(k)` / `kth_distinct_substring_vec(k)`（1-indexed）
+  - 状態・DP アクセサ: `topo_order()`（`len` 昇順）, `suffix_link_tree()`, `state_len(v)`, `state_min_len(v)`, `state_link(v)`, `state_occ(v)`（`v==0` は `n`）, `state_first_pos(v)`（0-indexed 終了位置）, `state_next(v, ch)`, `state_transitions(v)`
 - **計算量**:
   - 構築 (`extend`): 固定配列版 $O(N)$（クローン時はサイズ $|\Sigma|$ コピー）、`Map` 版 $O(N \log |\Sigma|)$
   - `distinct_substrings`: $O(1)$
   - `contains` / `first_occurrence` / `count_occurrences`: 固定配列版 $O(|P|)$ / `Map` 版 $O(|P| \log |\Sigma|)$（初回 `count_occurrences` / `state_occ` 時に内部キャッシュを $O(N)$ で構築）
   - `longest_common_substring(t)`: 固定配列版 $O(|t|)$ / `Map` 版 $O(|t| \log |\Sigma|)$
   - `kth_distinct_substring(k)`: 前計算 $O(N |\Sigma|)$ / クエリ $O(|\text{ans}|)$（`Map` 版は $O(|\text{ans}| \log |\Sigma|)$）
+- **注意点**: `extend()` 後は内部キャッシュが無効化されるため、逐次 `extend()` しながら `count_occurrences` / `state_occ` / `kth_distinct_substring` を呼ぶと $O(N^2)$ になります（`distinct_substrings()` はオンライン $O(1)$）。
 
 ```cpp
 #include "mylib/SuffixAutomaton.hpp"
