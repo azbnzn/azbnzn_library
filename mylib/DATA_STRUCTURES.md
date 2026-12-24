@@ -36,6 +36,7 @@
 | ブロック処理が必要な複雑な区間クエリ・区間更新 | `SqrtDecomposition` / `LazySqrtDecomposition` | `SqrtDecomposition.hpp` / `LazySqrtDecomposition.hpp` | $O(\sqrt{N})$ |
 | 更新なしオフライン区間クエリを区間伸縮で処理 | `MosAlgorithm` (`Mo`) | `MosAlgorithm.hpp` | 全体 $O(N\sqrt{Q})$ |
 | 木上の静的オフラインパスクエリ（頂点/辺集合・色種類数等） | `TreeMo` | `TreeMo.hpp` | 全体 $O(N\sqrt{Q})$ |
+| Heavy-Light Decomposition（木パス・部分木クエリ、非可換合成・辺属性対応） | `HLD` | `HLD.hpp` | 構築 $O(N)$<br>パス分解 $O(\log N)$ |
 | Functional Graph のサイクル分解・距離・巨大 $k$ 回遷移・モノイド積 | `FunctionalGraph` / `MonoidFunctionalGraph` | `FunctionalGraph.hpp` | $O(\log N)$ / $O(\log k)$ |
 | 連結判定・グループ管理 | `UnionFind` | `UnionFind.hpp` | $O(\alpha(N))$ |
 | ポテンシャル差・重み付き連結成分管理 | `WeightedUnionFind` | `WeightedUnionFind.hpp` | $O(\alpha(N))$ |
@@ -202,6 +203,10 @@
 - **できること**: 木上の静的オフラインパスクエリに対し、入出オイラーツアー + HLD LCA + 出現トグル管理を自動処理し、パス上頂点クエリ `run_vertex(add_v, del_v, out)` とパス上辺クエリ `run_edge(add_eid, del_eid, out)` を処理（`add_edge(u, v)` が返した辺 ID がそのまま渡される）。非再帰 DFS のため深い木でも安全。
 - **できないこと**: オンライン更新、パス順序に依存する非可換クエリ（部分木クエリのみなら `TreeMerge` が高速）。
 - **計算量**: 構築 $O(N)$、LCA $O(\log N)$、クエリ処理 全体 $O(N \sqrt{Q} \times \text{1回伸縮コスト})$。
+
+#### `HLD` (`HLD.hpp`)
+- **できること**: `Algo/1.cpp` と同じ `id / head / par / depth / sub` ＋ 訪問順配列 `tour` (`tour[id[v]] == v`) ＋ `out` (`[id[v], out[v])`) を非再帰構築。`lca`, `dist`, `is_ancestor`, `la`, `jump`, `subtree_range(u, edge)`, `edge_id(u, v)`、可換パス分解 `for_each_path`、非可換パス分解 `path_query_ranges` / `for_each_path_ordered`（`up_segs` が $u \to \text{lca}$ 順、`down_segs` が $\text{lca} \to v$ 順）に対応。森（非連結）対応。
+- **計算量**: 構築 $O(N)$、`lca` / `dist` / `la` / `jump` / パス分解 $O(\log N)$、`is_ancestor` / `subtree_range` $O(1)$。
 
 #### `FunctionalGraph` / `MonoidFunctionalGraph<S, op, e>` (`FunctionalGraph.hpp`)
 - **`FunctionalGraph`（空間 $O(N)$ 軽量版）**: 非再帰 Kahn 剥ぎ取り + HLD により、サイクル分解 (`cycles`, `in_cycle`, `cycle_id`, `cycle_len`, `cycle_pos`, `cycle_entry`, `dist_to_cycle`, 逆木 `children`)・巨大 $k$ 回遷移 `jump(v, k)` ($O(\log N)$)・到達距離 `dist(u, v)` ($O(1)$) を提供。

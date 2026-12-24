@@ -60,6 +60,7 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
     - [LowestCommonAncestor (LCA・木上の重み付き最短距離・パスJump)](#lowestcommonancestor)
     - [TreeDiameter (木の直径・パス復元・中心・最遠点距離)](#treediameter-木の直径パス復元中心最遠点距離)
     - [TreeMo (木上のMo's・静的パス上頂点/辺クエリ)](#treemo-木上のmos静的パス上頂点辺クエリ)
+    - [HLD (Heavy-Light Decomposition・パス/部分木クエリ・非可換合成対応)](#hld-heavy-light-decompositionパス部分木クエリ非可換合成対応)
     - [FunctionalGraph / MonoidFunctionalGraph (有向出次数1グラフ・サイクル分解・モノイド付きダブリング)](#functionalgraph--monoidfunctionalgraph-有向出次数1グラフサイクル分解モノイド付きダブリング)
   - [4. 数学・数論 (Math & Number Theory)](#4-数学数論-math--number-theory)
     - [NumberTheory (高速数論・素因数分解・CRT・一次不定方程式)](#numbertheory-高速数論素因数分解crt一次不定方程式)
@@ -143,6 +144,7 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
 | 木の2点間LCA・重み付き距離・パスJump | `LowestCommonAncestor<T>` (`LCA`) | 構築 $O(N \log N)$<br>クエリ $O(\log N)$ | `LowestCommonAncestor.hpp` |
 | 木の直径・両端点・パス復元・木の中心・最遠点距離 | `TreeDiameter<T>` | $O(N)$ | `TreeDiameter.hpp` |
 | 木上のオフラインパスクエリ（頂点/辺の色の種類数・頻度等） | `TreeMo` | 構築 $O(N)$<br>クエリ処理 全体 $O(N\sqrt{Q})$ | `TreeMo.hpp` |
+| 木パス・部分木クエリ（頂点/辺属性・非可換パス合成・LCA/LA/Jump） | `HLD` | 構築 $O(N)$<br>パス分解 $O(\log N)$ | `HLD.hpp` |
 | Functional Graph のサイクル分解・到達距離・巨大 $k$ 回遷移・モノイド集約ジャンプ | `FunctionalGraph` / `MonoidFunctionalGraph` | 構築 $O(N)$ / $O(N \log K)$<br>遷移 $O(\log N)$ / $O(\log k)$ | `FunctionalGraph.hpp` |
 | 高速素数判定 ($N \le 10^{18}$) | `miller_rabin(n)` | $O(k \log^3 n)$ | `NumberTheory.hpp` |
 | 素数判定・素因数分解・線形篩・区間篩 | `Prime` / `PrimeSieve` | クエリ $O(\log X)$ / $O(N^{1/4})$ | `Prime.hpp` |
@@ -14488,6 +14490,259 @@ private:
 </details>
 ---
 
+#### HLD (Heavy-Light Decomposition・パス/部分木クエリ・非可換合成対応)
+`Algo/1.cpp` と同じ方針（`id / head / par / depth / sub` ＋ 訪問順配列 `tour`）に基づく Heavy-Light Decomposition です。非再帰構築のため深いパスグラフでもスタックオーバーフローせず、森（非連結グラフ）・頂点属性・辺属性・非可換パス合成に対応しています。
+- **ファイル**: `mylib/HLD.hpp`
+- **公開配列**: `tour` (`tour[id[v]] == v`), `id`, `out`, `head`, `par`, `depth`, `sub`
+- **計算量**: 構築 $O(N)$、`lca` / `dist` / `la` / `jump` / パス分解 $O(\log N)$、`is_ancestor` / `subtree_range` $O(1)$
+
+```cpp
+#include "mylib/HLD.hpp"
+#include <atcoder/segtree>
+
+HLD hld(n);
+for (auto [u, v] : edges) hld.add_edge(u, v);
+hld.build(0);
+
+// 1. 非可換パス合成 (Algo/1.cpp 型: up は u->lca 順, down は lca->v 順、各区間は HLD 昇順)
+auto [up_segs, down_segs] = hld.path_query_ranges(u, v);
+S up = e(), down = e();
+for (auto [l, r] : up_segs) up = op(seg.prod(l, r), up);
+for (auto [l, r] : down_segs) down = op(down, seg.prod(l, r));
+
+// 2. 可換パスクエリ / 更新 (edge = true なら辺属性)
+hld.for_each_path(u, v, [&](int l, int r) { seg.apply(l, r, add); }, /*edge=*/false);
+
+// 3. 部分木区間
+auto [sl, sr] = hld.subtree_range(u, /*edge=*/false);
+```
+
+<details>
+<summary><b>ソースコードを展開 (HLD.hpp)</b></summary>
+
+```cpp
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <utility>
+#include <vector>
+
+struct HLD {
+private:
+  int n_ = 0;
+  bool built_ = false;
+  std::vector<std::vector<int>> g_;
+  std::vector<int> heavy_;
+  std::vector<int> comp_root_;
+
+  void build_component(int r, int &timer) {
+    std::vector<int> order;
+    order.push_back(r);
+    par[r] = -1;
+    depth[r] = 0;
+    comp_root_[r] = r;
+
+    for (std::size_t idx = 0; idx < order.size(); ++idx) {
+      int u = order[idx];
+      for (int v : g_[u]) {
+        if (v == par[u]) continue;
+        par[v] = u;
+        depth[v] = depth[u] + 1;
+        comp_root_[v] = r;
+        order.push_back(v);
+      }
+    }
+
+    for (int idx = static_cast<int>(order.size()) - 1; idx >= 0; --idx) {
+      int u = order[idx];
+      int best_sz = -1;
+      sub[u] = 1;
+      heavy_[u] = -1;
+      for (int v : g_[u]) {
+        if (v == par[u]) continue;
+        sub[u] += sub[v];
+        if (sub[v] > best_sz) {
+          best_sz = sub[v];
+          heavy_[u] = v;
+        }
+      }
+    }
+
+    std::vector<std::pair<int, int>> st;
+    st.push_back({r, r});
+    while (!st.empty()) {
+      auto [u, h] = st.back();
+      st.pop_back();
+      id[u] = timer;
+      tour[timer] = u;
+      head[u] = h;
+      out[u] = timer + sub[u];
+      ++timer;
+
+      for (int v : g_[u]) {
+        if (v == par[u] || v == heavy_[u]) continue;
+        st.push_back({v, v});
+      }
+      if (heavy_[u] != -1) {
+        st.push_back({heavy_[u], h});
+      }
+    }
+  }
+
+public:
+  std::vector<int> tour;
+  std::vector<int> id;
+  std::vector<int> out;
+  std::vector<int> head;
+  std::vector<int> par;
+  std::vector<int> depth;
+  std::vector<int> sub;
+
+  HLD() = default;
+  explicit HLD(int n) : n_(n), g_(n) { assert(n >= 0); }
+  explicit HLD(const std::vector<std::vector<int>> &adj, int root = 0)
+      : n_(static_cast<int>(adj.size())), g_(adj) { build(root); }
+
+  void add_edge(int u, int v) {
+    assert(0 <= u && u < n_ && 0 <= v && v < n_);
+    g_[u].push_back(v);
+    g_[v].push_back(u);
+    built_ = false;
+  }
+
+  void build(int root = 0) {
+    tour.assign(n_, 0);
+    id.assign(n_, 0);
+    out.assign(n_, 0);
+    head.assign(n_, 0);
+    par.assign(n_, -1);
+    depth.assign(n_, 0);
+    sub.assign(n_, 1);
+    heavy_.assign(n_, -1);
+    comp_root_.assign(n_, -1);
+    if (n_ == 0) { built_ = true; return; }
+    assert(0 <= root && root < n_);
+    int timer = 0;
+    build_component(root, timer);
+    for (int v = 0; v < n_; ++v) {
+      if (comp_root_[v] == -1) build_component(v, timer);
+    }
+    built_ = true;
+  }
+
+  int size() const { return n_; }
+
+  int lca(int u, int v) const {
+    assert(built_);
+    assert(0 <= u && u < n_ && 0 <= v && v < n_);
+    if (comp_root_[u] != comp_root_[v]) return -1;
+    while (head[u] != head[v]) {
+      if (id[u] < id[v]) v = par[head[v]];
+      else u = par[head[u]];
+    }
+    return (id[u] < id[v]) ? u : v;
+  }
+
+  int dist(int u, int v) const {
+    int l = lca(u, v);
+    if (l == -1) return -1;
+    return depth[u] + depth[v] - 2 * depth[l];
+  }
+
+  bool is_ancestor(int anc, int v) const {
+    assert(built_);
+    assert(0 <= anc && anc < n_ && 0 <= v && v < n_);
+    return id[anc] <= id[v] && id[v] < out[anc];
+  }
+
+  int la(int v, int k) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    if (k < 0 || k > depth[v]) return -1;
+    while (v != -1) {
+      int h = head[v];
+      int step = id[v] - id[h];
+      if (k <= step) return tour[id[v] - k];
+      k -= step + 1;
+      v = par[h];
+    }
+    return -1;
+  }
+
+  int jump(int u, int v, int k) const {
+    int l = lca(u, v);
+    if (l == -1 || k < 0) return -1;
+    int d1 = depth[u] - depth[l];
+    if (k <= d1) return la(u, k);
+    int d2 = depth[v] - depth[l];
+    if (k <= d1 + d2) return la(v, d1 + d2 - k);
+    return -1;
+  }
+
+  std::pair<int, int> subtree_range(int u, bool edge = false) const {
+    assert(built_);
+    assert(0 <= u && u < n_);
+    return {id[u] + (edge ? 1 : 0), out[u]};
+  }
+
+  int edge_id(int u, int v) const {
+    assert(built_);
+    assert(0 <= u && u < n_ && 0 <= v && v < n_);
+    assert(par[u] == v || par[v] == u);
+    return (par[u] == v) ? id[u] : id[v];
+  }
+
+  template <class F>
+  void for_each_path(int u, int v, F &&f, bool edge = false) const {
+    assert(built_);
+    assert(0 <= u && u < n_ && 0 <= v && v < n_);
+    assert(comp_root_[u] == comp_root_[v]);
+    while (head[u] != head[v]) {
+      if (id[u] < id[v]) { f(id[head[v]], id[v] + 1); v = par[head[v]]; }
+      else { f(id[head[u]], id[u] + 1); u = par[head[u]]; }
+    }
+    if (id[u] > id[v]) std::swap(u, v);
+    int l = id[u] + (edge ? 1 : 0);
+    int r = id[v] + 1;
+    if (l < r) f(l, r);
+  }
+
+  std::pair<std::vector<std::pair<int, int>>, std::vector<std::pair<int, int>>>
+  path_query_ranges(int u, int v, bool edge = false) const {
+    int l = lca(u, v);
+    assert(l != -1);
+    std::vector<std::pair<int, int>> up_segs, down_segs;
+    while (depth[head[u]] > depth[l]) {
+      up_segs.push_back({id[head[u]], id[u] + 1});
+      u = par[head[u]];
+    }
+    if (u != l) up_segs.push_back({id[l] + 1, id[u] + 1});
+    while (depth[head[v]] > depth[l]) {
+      down_segs.push_back({id[head[v]], id[v] + 1});
+      v = par[head[v]];
+    }
+    if (edge) {
+      if (v != l) down_segs.push_back({id[l] + 1, id[v] + 1});
+    } else {
+      down_segs.push_back({id[l], id[v] + 1});
+    }
+    std::reverse(down_segs.begin(), down_segs.end());
+    return {std::move(up_segs), std::move(down_segs)};
+  }
+
+  template <class UpF, class DownF>
+  void for_each_path_ordered(int u, int v, UpF &&up_f, DownF &&down_f,
+                             bool edge = false) const {
+    auto [up_segs, down_segs] = path_query_ranges(u, v, edge);
+    for (auto [l, r] : up_segs) up_f(l, r);
+    for (auto [l, r] : down_segs) down_f(l, r);
+  }
+};
+```
+
+</details>
+---
+
 #### TreeMo (木上のMo's・静的パス上頂点/辺クエリ)
 木上の静的オフラインパスクエリ（パス $u$–$v$ 上の頂点や辺に対する色の種類数・頻度・mex 等）を処理する Mo's Algorithm です。内部で非再帰 DFS による入出オイラーツアー（長さ $2N$）と HLD ベースの LCA を構築し、トグル管理や LCA の一時追加・除外をすべて自動処理するため、通常の `MosAlgorithm` と同様に `add` / `del` / `out` を渡すだけで使えます（内部構造・配列は `private:` に隠蔽されています）。
 - **ファイル**: `mylib/TreeMo.hpp`
@@ -18873,6 +19128,7 @@ inline auto golden_section_search_max_int(Int1 low, Int2 high, F f) {
 #include "FunctionalGraph.hpp"
 #include "Geometry.hpp"
 #include "GoldenSectionSearch.hpp"
+#include "HLD.hpp"
 #include "IntervalSet.hpp"
 #include "LazyDynamicSegTree.hpp"
 #include "LazyDynamicSegTree2D.hpp"

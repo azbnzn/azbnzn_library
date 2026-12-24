@@ -18,6 +18,7 @@
 #include "FunctionalGraph.hpp"
 #include "Geometry.hpp"
 #include "GoldenSectionSearch.hpp"
+#include "HLD.hpp"
 #include "IntervalSet.hpp"
 #include "LazyDynamicSegTree.hpp"
 #include "LazyDynamicSegTree2D.hpp"
