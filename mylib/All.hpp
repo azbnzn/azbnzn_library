@@ -4,6 +4,7 @@
 #include "BiCoef.hpp"
 #include "BIT2D.hpp"
 #include "CHT.hpp"
+#include "CartesianTree.hpp"
 #include "CircularLazySegTree.hpp"
 #include "CoordinateCompression.hpp"
 #include "DifferenceConstraints.hpp"

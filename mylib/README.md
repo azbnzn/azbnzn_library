@@ -145,7 +145,8 @@ AtCoder Library (ACL) の設計思想を踏襲しつつ、ACL に含まれない
 | 木の直径・両端点・パス復元・木の中心・最遠点距離 | `TreeDiameter<T>` | $O(N)$ | `TreeDiameter.hpp` |
 | 木上のオフラインパスクエリ（頂点/辺の色の種類数・頻度等） | `TreeMo` | 構築 $O(N)$<br>クエリ処理 全体 $O(N\sqrt{Q})$ | `TreeMo.hpp` |
 | 木パス・部分木クエリ（頂点/辺属性・非可換パス合成・LCA/LA/Jump） | `HLD` | 構築 $O(N)$<br>パス分解 $O(\log N)$ | `HLD.hpp` |
-| Cartesian Tree（非再帰・極大区間）・グリッド回転/反転/トリミング・耐衝突ハッシュ・`Top2`・整数安全演算・`rle`/`argsort`/`make_vec` 等 | `Util` (`cartesian_tree`, `rotate90`, `SplitMix64`, `Top2`, `floor_div`, ...) | Cartesian Tree $O(N)$ ほか | `Util.hpp` |
+| Cartesian Tree（非再帰・極大区間 `[l, r)`） | `CartesianTree` (`cartesian_tree`, `cartesian_tree_max`) | $O(N)$ | `CartesianTree.hpp` |
+| グリッド回転/反転/トリミング・耐衝突ハッシュ・`Top2`・整数安全演算・`rle`/`argsort`/`make_vec` 等 | `Util` (`rotate90`, `SplitMix64`, `Top2`, `floor_div`, ...) | $O(1)$〜$O(HW)$ | `Util.hpp` |
 | Functional Graph のサイクル分解・到達距離・巨大 $k$ 回遷移・モノイド集約ジャンプ | `FunctionalGraph` / `MonoidFunctionalGraph` | 構築 $O(N)$ / $O(N \log K)$<br>遷移 $O(\log N)$ / $O(\log k)$ | `FunctionalGraph.hpp` |
 | 高速素数判定 ($N \le 10^{18}$) | `miller_rabin(n)` | $O(k \log^3 n)$ | `NumberTheory.hpp` |
 | 素数判定・素因数分解・線形篩・区間篩 | `Prime` / `PrimeSieve` | クエリ $O(\log X)$ / $O(N^{1/4})$ | `Prime.hpp` |
@@ -19119,6 +19120,7 @@ inline auto golden_section_search_max_int(Int1 low, Int2 high, F f) {
 #include "BiCoef.hpp"
 #include "BIT2D.hpp"
 #include "CHT.hpp"
+#include "CartesianTree.hpp"
 #include "CoordinateCompression.hpp"
 #include "DifferenceConstraints.hpp"
 #include "Dijkstra.hpp"

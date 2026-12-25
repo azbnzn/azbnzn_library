@@ -16,87 +16,22 @@
 // ============================================================================
 // 小粒ユーティリティ集 (Util.hpp)
 // ============================================================================
-// 1. Cartesian Tree (非再帰・単調スタック O(N))
-//    - CartesianTree / cartesian_tree(a, is_min = true) / cartesian_tree_max(a)
-// 2. ハッシュ・上位 2 つ管理
+// 1. ハッシュ・上位 2 つ管理
 //    - SplitMix64 / PairHash / Top2<T, IS_MAX> / Top2WithId<T, Id, IS_MAX>
-// 3. グリッド操作 (vector<string> / vector<vector<T>>・長方形・空対応)
+// 2. グリッド操作 (vector<string> / vector<vector<T>>・長方形・空対応)
 //    - rotate90 / rotate90_ccw / rotate180 / flip_h / flip_v / transpose
 //    - trim_grid / in_grid
-// 4. 整数・オーバーフロー安全演算
+// 3. 整数・オーバーフロー安全演算
 //    - floor_div / ceil_div / safe_mod / isqrt / icbrt
 //    - sat_add / sat_mul / sat_pow
-// 5. 配列・文字列の定番加工
+// 4. 配列・文字列の定番加工
 //    - rle / argsort / inv_perm / unique_sorted / count_in_range
-// 6. ビット・DP 補助
+// 5. ビット・DP 補助
 //    - make_vec / for_submasks / next_combination / to_base / from_base
 // ============================================================================
 
 // ----------------------------------------------------------------------------
-// 1. Cartesian Tree (タイブレーク: 小さい添字が上 / 非再帰 O(N))
-// ----------------------------------------------------------------------------
-struct CartesianTree {
-  int root = -1;
-  std::vector<int> parent;                 // 親 (根は -1)
-  std::vector<int> left;                   // 左の子 (なければ -1)
-  std::vector<int> right;                  // 右の子 (なければ -1)
-  std::vector<std::pair<int, int>> range;  // 部分木が覆う半開区間 [l, r)
-
-  int size() const { return static_cast<int>(parent.size()); }
-};
-
-template <class T>
-CartesianTree cartesian_tree(const std::vector<T> &a, bool is_min = true) {
-  const int n = static_cast<int>(a.size());
-  CartesianTree res;
-  res.parent.assign(n, -1);
-  res.left.assign(n, -1);
-  res.right.assign(n, -1);
-  res.range.assign(n, {0, n});
-  if (n == 0) return res;
-
-  std::vector<int> st;
-  st.reserve(static_cast<std::size_t>(n));
-  for (int i = 0; i < n; ++i) {
-    int last = -1;
-    while (!st.empty() &&
-           (is_min ? (a[i] < a[st.back()]) : (a[i] > a[st.back()]))) {
-      int x = st.back();
-      st.pop_back();
-      res.range[x].second = i;
-      last = x;
-    }
-    res.range[i].first = st.empty() ? 0 : st.back() + 1;
-    if (last != -1) {
-      res.left[i] = last;
-      res.parent[last] = i;
-    }
-    if (!st.empty()) {
-      res.right[st.back()] = i;
-      res.parent[i] = st.back();
-    }
-    st.push_back(i);
-  }
-  while (!st.empty()) {
-    res.range[st.back()].second = n;
-    st.pop_back();
-  }
-  for (int i = 0; i < n; ++i) {
-    if (res.parent[i] == -1) {
-      res.root = i;
-      break;
-    }
-  }
-  return res;
-}
-
-template <class T>
-CartesianTree cartesian_tree_max(const std::vector<T> &a) {
-  return cartesian_tree(a, false);
-}
-
-// ----------------------------------------------------------------------------
-// 2. ハッシュ・上位 2 つ管理
+// 1. ハッシュ・上位 2 つ管理
 // ----------------------------------------------------------------------------
 struct SplitMix64 {
 private:
@@ -265,7 +200,7 @@ public:
 };
 
 // ----------------------------------------------------------------------------
-// 3. グリッド操作 (vector<string> / vector<vector<T>>・長方形・空グリッド対応)
+// 2. グリッド操作 (vector<string> / vector<vector<T>>・長方形・空グリッド対応)
 // ----------------------------------------------------------------------------
 template <class Grid>
 Grid rotate90(const Grid &g) {
@@ -376,7 +311,7 @@ inline bool in_grid(long long r, long long c, long long h, long long w) {
 }
 
 // ----------------------------------------------------------------------------
-// 4. 整数・オーバーフロー安全演算
+// 3. 整数・オーバーフロー安全演算
 // ----------------------------------------------------------------------------
 inline long long floor_div(long long a, long long b) {
   assert(b != 0);
@@ -443,7 +378,7 @@ inline long long sat_pow(long long a, long long e, long long lim) {
 }
 
 // ----------------------------------------------------------------------------
-// 5. 配列・文字列の定番加工
+// 4. 配列・文字列の定番加工
 // ----------------------------------------------------------------------------
 inline std::vector<std::pair<char, int>> rle(const std::string &s) {
   std::vector<std::pair<char, int>> res;
@@ -512,7 +447,7 @@ std::size_t count_in_range(const std::vector<T> &sorted_v, const T &l,
 }
 
 // ----------------------------------------------------------------------------
-// 6. ビット・DP 補助
+// 5. ビット・DP 補助
 // ----------------------------------------------------------------------------
 template <class T, class Head, class... Tail>
 auto make_vec(const T &init, Head d, Tail... dims) {
