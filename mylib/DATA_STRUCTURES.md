@@ -284,6 +284,17 @@
 
 ---
 
+### 3.6 Cartesian Tree・小粒ユーティリティ
+
+#### `Util` ファミリー (`Util.hpp`)
+- **Cartesian Tree**: `cartesian_tree(a, is_min = true)` / `cartesian_tree_max(a)`（非再帰単調スタック $O(N)$、タイブレークは小さい添字が上）。`root`, `parent`, `left`, `right`, `range`（各頂点の部分木が覆う半開区間 `[l, r)`）を同時返却。
+- **ハッシュ・上位 2 つ管理**: `SplitMix64`（実行時ランダムソルト）、`PairHash`（`pair` / `tuple` / ネスト対応）、`Top2<T, IS_MAX>`、`Top2WithId<T, Id, IS_MAX>`（別 ID の上位 2 値管理・`best_except`）。
+- **グリッド操作**: `rotate90` / `rotate90_ccw` / `rotate180` / `flip_h` / `flip_v` / `transpose` / `trim_grid` / `in_grid`（`vector<string>`・`vector<vector<T>>`・長方形・空グリッド両対応）。
+- **整数・オーバーフロー安全演算**: `floor_div` / `ceil_div` / `safe_mod`（負数安全）、`isqrt` / `icbrt`（`__int128_t` 補正で `LLONG_MAX` まで厳密）、`sat_add` / `sat_mul` / `sat_pow`（上限クリップ飽和演算）。
+- **配列・文字列加工 / ビット・DP 補助**: `rle`、`argsort`、`inv_perm`、`unique_sorted`、`count_in_range`、`make_vec`、`for_submasks`、`next_combination`、`to_base`、`from_base`。
+
+---
+
 ## 4. よく迷うデータ構造の使い分けガイド
 
 ### Q1. 静的配列の区間 $[l, r)$ に「$x$ 未満の個数 / $k$ 番目 / 値域和」を聞かれたとき
