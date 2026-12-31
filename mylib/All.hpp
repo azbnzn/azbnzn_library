@@ -52,6 +52,7 @@
 #include "TreeDiameter.hpp"
 #include "TreeMo.hpp"
 #include "Trie.hpp"
+#include "TwelvefoldWay.hpp"
 #include "TwoPointers.hpp"
 #include "UnionFind.hpp"
 #include "Util.hpp"

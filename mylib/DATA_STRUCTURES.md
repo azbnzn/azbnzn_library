@@ -261,6 +261,12 @@
 - **`convex_arbitrary(a, b)` / `arbitrary_convex(a, b)`**: 凸数列 × 任意数列の $(\min, +)$ 畳み込みを **SMAWK アルゴリズム** で完全線形 $O(N + M)$ 計算。
 - **`convolve_all(seqs)`**: 複数の凸数列を長さ昇順に一括畳み込み $O((\sum |a_i|)\log K)$。整数型は `__int128_t` で差分・比較オーバーフローを防止。
 
+#### `TwelvefoldWay<mint>` (`TW<mint>`) (`TwelvefoldWay.hpp`)
+- **基礎・全射**: 自動拡張 `ensure` 付き `fact` / `inv_fact` / `inv` / `P` / `C` / `H`、および線形篩 $O(k)$ の `surjection(n, k)`。
+- **第二種 / 第一種スターリング数**: 1 点 `stirling2(n, k)`（$O(k)$）、行 `stirling2_row` / `stirling1_row`、列 `stirling2_col` / `stirling1_col`（以上 $O(N \log N)$、`taylor_shift` 内蔵）、`stirling2_table` / `stirling1_table`（$O(NK)$）。第一種は `signed_stirling = true` で符号付き。
+- **ベル数 / 分割数**: `bell(n, k)`（$O(\min(n, k))$、`n <= 10^{18}`）、`bell_all` / `bell_row`（$O(N \log N)$）、`partition_all`（五角数 + `FPS::inv`, $O(N \log N)$）、`partition_all_sqrt`（$O(N\sqrt{N})$）、`partition_col`（$O(N \log N)$）、`partition_table` / `partition_bounded_table`（$O(NK)$）。
+- **対応 mod**: `modint998244353`（Radix-4 NTT）・`modint1000000007`・動的 `modint`（3-mod NTT + Garner）すべてでそのまま動作（`#include "FPS.hpp"`）。
+
 #### `DoubleRollingHash` (`DoubleRollingHash.hpp`)
 - **できること**: $2^{61}-1$ ダブルローリングハッシュ（実行時ランダム基数）により、区間ハッシュ `get(l, r)`・連結 `concat`・最長共通接頭辞 `lcp`・回文判定 `is_palindrome`・1 文字仮想変更 `get_with_change` に加え、点更新 **`set(idx, val)`** にも対応（未更新時 $O(1)$、更新後 $O(\log N)$）。
 
